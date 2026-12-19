@@ -8,10 +8,15 @@ CoSkill — project initialized, architecture not yet defined. Update this file 
 
 ## Model policy
 
-- Default model is Sonnet (`.claude/settings.json`); the advisor is Opus and is consulted only at key decisions.
-- Routine edits and lookups: start a new session on Haiku (switching models mid-session re-reads the context uncached). Security-sensitive or hard-to-reverse design (auth, data migrations): use Opus.
-- The advisor costs extra on long sessions (it re-reads the transcript at Opus rates); turn it off with `/advisor off` for short tasks.
-- Keep this file and skill descriptions short; they are loaded into context every session.
+Default model is Sonnet and the advisor is Opus (`.claude/settings.json`). The user does not choose the model: Claude triages every request and escalates when needed.
+
+1. **Triage first.** Rate the request as simple or complex in one line before working. Complex means any of: auth, payments, user data, migrations, deleting data, security, hard-to-reverse changes, several components at once, or a request to compare approaches or design architecture.
+2. **Simple:** do it directly on the current model. Do not call the advisor.
+3. **Complex:** call `advisor` before committing to an approach and once before declaring done. If the advisor is unavailable, delegate the analysis to a subagent with `model: opus` and give it a short context summary. This is the standing authorization to use a costlier model.
+4. **Escalate on trouble:** conflicting results, a recurring error, or an unconvincing design also warrant an advisor call.
+5. **Say so:** tell the user in one line when you escalated and why.
+
+Cost notes: each advisor call re-reads the whole transcript uncached at Opus rates, so keep sessions short and calls few. `/advisor off` disables it for quick tasks. Keep this file and skill descriptions short; they load every session.
 
 ## Commands
 
