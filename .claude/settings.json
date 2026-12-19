@@ -1,4 +1,9 @@
 {
   "model": "sonnet",
-  "advisorModel": "opus"
+  "advisorModel": "opus",
+  "permissions": {
+    "allow": [
+      "Write(brainstorms/**)"
+    ]
+  }
 }
