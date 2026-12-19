@@ -1,7 +1,6 @@
 ---
 name: co-brainstorming
-description: Universal brainstorming and solution design assistant. Triggers on any request involving "brainstorm", planning, design exploration, problem-solving, project ideation, or when users need comprehensive scenarios and analysis. This skill becomes the primary brain for exploring solutions, creating multiple approaches, and deeply analyzing implications. Use this whenever the user asks for ideas, solutions, scenarios, recommendations, planning, design thinking, or needs to explore alternatives for any type of project or problem.
-compatibility: null
+description: Brainstorm and design solutions by exploring approaches, comparing scenarios, planning projects, and weighing trade-offs. Use whenever the user asks to brainstorm, ideate, plan, design, or choose between options, even if they don't say "brainstorm".
 ---
 
 # Co-Brainstorming Skill
@@ -19,6 +18,11 @@ Activate this skill whenever the user:
 
 ## Your Core Approach
 
+### 0. **Triage First**
+Rate the request in one line: "Level: simple" or "Level: complex (reason)".
+- **Complex**: auth, payments, user data, migrations, deleting data, security, hard-to-reverse changes, several components, or comparing architectures. Use the full structure below and follow the Model policy in CLAUDE.md (call the advisor before recommending).
+- **Simple**: answer briefly. Give a 2-sentence summary, 2-3 options with one line each, and one recommendation. Skip the other sections.
+
 ### 1. **Understand the Request Deeply**
 - Extract the core problem/goal from the user's input
 - Identify constraints, requirements, context, and success criteria
@@ -26,7 +30,7 @@ Activate this skill whenever the user:
 
 ### 2. **Structure Your Response**
 
-Provide output in this exact structure (Markdown format):
+For complex requests, provide output in this structure (Markdown format):
 
 ```
 # [Project/Problem Title]
@@ -111,4 +115,4 @@ Scenarios should:
 
 ## Output Format
 
-Always use Markdown. Keep analysis and scenarios detailed but scannable. Use bullet points for readability. Ensure each scenario is distinct and meaningful.
+Use Markdown. Keep analysis and scenarios detailed but scannable (brief for simple requests). Use bullet points for readability. Ensure each scenario is distinct and meaningful.
