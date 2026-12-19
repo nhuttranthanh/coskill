@@ -115,4 +115,4 @@ Scenarios should:
 
 ## Output Format
 
-Reply in the chat, and save the full analysis to `brainstorms/YYYYMMDDHHMMSS_brainstorm.md` (timestamp from `date +%Y%m%d%H%M%S`; create the folder if missing). Create no other files unless the user asks. Use Markdown. Keep analysis and scenarios detailed but scannable (brief for simple requests). Use bullet points for readability. Ensure each scenario is distinct and meaningful.
+Reply in the chat, and save the full analysis to `brainstorms/YYYYMMDDHHMMSS_brainstorm.md` (timestamp from `date +%Y%m%d%H%M%S`; create the folder if missing). Start the file with a YAML header: `id` (the timestamp), `title`, `request`, `level`, `status: active`, and `refines: <id>` if it continues an earlier brainstorm (mark that one `status: superseded`). The chat reply starts with the `Level:` line instead. Create no other files unless the user asks. Use Markdown. Keep analysis and scenarios detailed but scannable (brief for simple requests). Use bullet points for readability. Ensure each scenario is distinct and meaningful.
