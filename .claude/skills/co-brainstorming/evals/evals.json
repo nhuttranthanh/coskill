@@ -1,0 +1,23 @@
+{
+  "skill_name": "co-brainstorming",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want to brainstorm building a modern web application with separate frontend and backend services. The app should handle real-time data updates and support multiple users. Help me explore different architectural approaches and technology stacks.",
+      "expected_output": "Comprehensive report with problem summary, context analysis, 4-6 different technology stack scenarios (e.g., React+Node, Vue+Python, Next.js, etc.), key considerations about scalability and complexity, and a recommended approach",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "We have a text file with customer data (names, emails, purchase history) and we need to generate a monthly report and automatically upload it to a shared Google Sheets or Excel Online. What are the different ways we can approach this automation?",
+      "expected_output": "Report with problem summary, context analysis (including automation potential, accuracy requirements), 4-6 scenarios ranging from manual updates to fully automated workflows, considerations about data validation and scheduling, recommended approach with reasoning",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I need to create a login page for my web application. What are the different approaches I should consider? This needs to be secure but also user-friendly. I want to explore my options before building.",
+      "expected_output": "Brainstorm report with problem summary, context including security and UX requirements, 4-6 scenarios (traditional email/password, OAuth, 2FA, SSO, magic links, etc.), analysis of security/UX tradeoffs, key considerations, and recommended approach",
+      "files": []
+    }
+  ]
+}
