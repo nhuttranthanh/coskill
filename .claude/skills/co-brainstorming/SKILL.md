@@ -115,4 +115,4 @@ Scenarios should:
 
 ## Output Format
 
-Reply in the chat; do not create files unless the user asks. Use Markdown. Keep analysis and scenarios detailed but scannable (brief for simple requests). Use bullet points for readability. Ensure each scenario is distinct and meaningful.
+Reply in the chat, and save the full analysis to `brainstorms/YYYYMMDDHHMMSS_brainstorm.md` (timestamp from `date +%Y%m%d%H%M%S`; create the folder if missing). Create no other files unless the user asks. Use Markdown. Keep analysis and scenarios detailed but scannable (brief for simple requests). Use bullet points for readability. Ensure each scenario is distinct and meaningful.
