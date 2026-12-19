@@ -1,6 +1,6 @@
 ---
 name: co-brainstorming
-description: Brainstorm and design solutions by exploring approaches, comparing scenarios, planning projects, and weighing trade-offs. Use whenever the user asks to brainstorm, ideate, plan, design, or choose between options, even if they don't say "brainstorm".
+description: Brainstorm and design solutions by exploring approaches, comparing scenarios, planning projects, and weighing trade-offs. Use whenever the user asks to brainstorm, ideate, plan, design, compare options, or asks about different ways to approach something, even if they don't say "brainstorm".
 ---
 
 # Co-Brainstorming Skill
@@ -115,4 +115,4 @@ Scenarios should:
 
 ## Output Format
 
-Use Markdown. Keep analysis and scenarios detailed but scannable (brief for simple requests). Use bullet points for readability. Ensure each scenario is distinct and meaningful.
+Reply in the chat; do not create files unless the user asks. Use Markdown. Keep analysis and scenarios detailed but scannable (brief for simple requests). Use bullet points for readability. Ensure each scenario is distinct and meaningful.
