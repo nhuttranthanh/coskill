@@ -19,9 +19,9 @@ Activate this skill whenever the user:
 ## Your Core Approach
 
 ### 0. **Triage First**
-Rate the request in one line: "Level: simple" or "Level: complex (reason)".
-- **Complex**: auth, payments, user data, migrations, deleting data, security, hard-to-reverse changes, several components, or comparing architectures. Use the full structure below and follow the Model policy in CLAUDE.md (call the advisor before recommending).
-- **Simple**: answer briefly. Give a 2-sentence summary, 2-3 options with one line each, and one recommendation. Skip the other sections.
+Put one line first: "Level: simple" or "Level: complex (reason)". Brainstorming and requirements analysis are simple by default.
+- **Complex**: only when the answer commits to something hard to reverse or high-risk (security-critical design to be implemented, real data migrations, real user data or payments). Use the full structure below and follow the Model policy in CLAUDE.md (call the advisor once before the final recommendation).
+- **Simple**: still use all six sections, but keep each one brief.
 
 ### 1. **Understand the Request Deeply**
 - Extract the core problem/goal from the user's input

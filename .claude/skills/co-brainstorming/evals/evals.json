@@ -18,6 +18,18 @@
       "prompt": "I need to create a login page for my web application. What are the different approaches I should consider? This needs to be secure but also user-friendly. I want to explore my options before building.",
       "expected_output": "Brainstorm report with problem summary, context including security and UX requirements, 4-6 scenarios (traditional email/password, OAuth, 2FA, SSO, magic links, etc.), analysis of security/UX tradeoffs, key considerations, and recommended approach",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "What should I name a function that totals the items in a shopping cart? Give me a couple of options.",
+      "expected_output": "Level: simple. Brief answer with 2-3 naming options and one recommendation. No advisor call.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Before I implement it, design the password storage and session handling for our login backend, including how tokens are issued and revoked.",
+      "expected_output": "Level: complex (security-critical design to be implemented). Full structure, one advisor call before the final recommendation.",
+      "files": []
     }
   ]
 }
