@@ -21,6 +21,13 @@ Default model is Sonnet and the advisor is Opus (`.claude/settings.json`). The u
 
 Cost notes: each advisor call re-reads the whole transcript uncached at Opus rates, so keep sessions short and calls few. `/advisor off` disables it for quick tasks. Keep this file and skill descriptions short; they load every session.
 
+## Git workflow
+
+- `main` is the release branch. Only `dev` may be merged into `main`.
+- `dev` is the integration branch. Create every working branch from `dev`, and open every PR into `dev`.
+- Never push to `main` or `dev` directly; go through a PR.
+- `.github/workflows/branch-policy.yml` fails any PR into `main` whose head is not `dev`. It only blocks merging once branch protection on `main` requires the `enforce` check.
+
 ## Commands
 
 <!-- Add build, test, lint commands here as they are established -->
