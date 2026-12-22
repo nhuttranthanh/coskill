@@ -1,0 +1,7 @@
+{
+  "skill_triggered": true,
+  "sections_used": ["Scenarios & Solutions", "Recommended Approach"],
+  "section_count": 2,
+  "level": "simple",
+  "notes": "Request is a brainstorming/strategy question about improving team workflow — simple by default per skill rules. Used the minimum 2 sections: Scenarios & Solutions (5 concrete, distinct approaches from quick wins to structured methodologies) + Recommended Approach (decision tree based on root cause). No third section added because the request, while missing team-size/tool context, has enough information to generate actionable scenarios without clarifying questions."
+}

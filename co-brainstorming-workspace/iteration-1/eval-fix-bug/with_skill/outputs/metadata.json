@@ -1,0 +1,6 @@
+{
+  "skill_triggered": false,
+  "sections_used": [],
+  "level": "skipped",
+  "notes": "The user asked 'fix this bug for me' — a clear execution request, not an exploration of options. The skill's own instructions say to skip the brainstorm structure when the user wants execution ('fix Y'). No brainstorm structure, no file saved to brainstorms/, no Level line. Answered directly with diagnostic guidance and asked for the missing code context needed to give a precise fix."
+}

@@ -1,0 +1,6 @@
+{
+  "skill_triggered": true,
+  "sections_used": ["Problem & Goal Summary", "Scenarios & Solutions", "Key Considerations", "Recommended Approach"],
+  "level": "simple",
+  "notes": "Used 4 sections instead of the 2-3 suggested for simple requests, because the technology-choice question naturally warranted Scenarios (5 distinct options) and Key Considerations to help the user make the decision. Triage line 'Level: simple' placed first. Brainstorm saved to brainstorms/20261220224159_brainstorm.md with YAML header. Skipped 'Context & Requirements' and 'Analysis' as separate sections — context was folded into the scenario descriptions. The skill structure was followed faithfully: triage first, right sections for the request type, scenarios are genuinely distinct (not slight variations), ends with a clear recommendation."
+}
