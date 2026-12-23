@@ -55,9 +55,13 @@ Dòng đầu tiên: `Level: simple` hoặc `Level: complex (lý do)`.
 | Rõ ràng, một hướng hiển nhiên | Trả lời trực tiếp, nêu assumption |
 | Nhiều hướng thật sự khác nhau | Dùng cấu trúc đầy đủ |
 
-**Brainstorming luôn là simple by default** — kể cả brainstorming kiến trúc, so sánh framework, hay explore database options. Đang khám phá ≠ đang commit.
+**Brainstorming mặc định là simple** — kể cả brainstorming kiến trúc, so sánh framework, hay explore database options. Đang khám phá ≠ đang commit. Ngoại lệ duy nhất là chủ đề rủi ro cao bên dưới.
 
-**Complex chỉ khi user sắp commit** vào quyết định khó đảo ngược: security design cho production sẽ implement ngay, migration data thật, payment integration, hoặc kiến trúc nhiều team đã đồng ý build. Dấu hiệu: user nói "implement", "deploy", "build ngay", "production" — không phải "explore", "so sánh", "có những cách nào". Theo Model policy trong CLAUDE.md — complex thì gọi advisor trước recommendation cuối.
+**Complex** trong hai trường hợp:
+- **Chủ đề rủi ro cao, kể cả khi mới khám phá**: payment hoặc tiền thật; xác thực, mật khẩu, session, token; dữ liệu y tế hoặc dữ liệu cá nhân nhạy cảm. Lý do: chọn sai hướng ở đây khó đảo ngược và kéo theo yêu cầu pháp lý.
+- **User sắp commit** vào quyết định khó đảo ngược: migration data thật, hoặc kiến trúc nhiều team đã đồng ý build. Dấu hiệu: user nói "implement", "deploy", "build ngay", "production" — không phải "explore", "so sánh", "có những cách nào".
+
+Theo Model policy trong CLAUDE.md — complex thì gọi advisor trước recommendation cuối.
 
 **Simple**: chỉ 2-3 sections — Scenarios + Recommended Approach là đủ; thêm section chỉ khi context thực sự không rõ.
 
@@ -66,6 +70,7 @@ Dòng đầu tiên: `Level: simple` hoặc `Level: complex (lý do)`.
 - Tách core problem/goal từ input
 - Nhận diện constraints, requirements, context, success criteria
 - Toàn bộ output chỉ được hỏi tối đa MỘT câu — câu quan trọng nhất thay đổi hướng khám phá hoặc quyết định implement. Đặt ở cuối Recommended. Tuyệt đối không gom nhiều câu thành danh sách
+- "Sounds good" chưa phải approval: confirm lại hướng cụ thể trước khi chuyển sang implement
 
 ### Bước 3: Cấu trúc output
 
@@ -126,25 +131,12 @@ Mỗi scenario phải:
 
 Khi scenario liên quan đến kỹ thuật, bổ sung code snippet minh họa cho điểm then chốt — không phải toàn bộ implementation, mà là phần user cần thấy để hiểu approach (ví dụ: cấu trúc interface, config pattern, query example). Nếu scenario không cần code, không ép thêm.
 
-## Red Flags — Dừng khi nhận ra
+## Xong khi
 
-| Đang nghĩ | Vấn đề |
-|---|---|
-| "Cho họ menu options trước" | Chưa nghe user giải thích xong — để họ nói trước |
-| "Sounds good, tiến hành thôi" | "Sounds good" chưa phải approval — confirm lại hướng cụ thể |
-| "Thêm section cho kỹ" | Nhiều section ≠ tốt hơn. Bỏ section không earn its place |
-| "Hỏi vài câu cho rõ" | Toàn bộ output chỉ MỘT câu hỏi duy nhất, đặt cuối Recommended — không gom thành danh sách |
-| "Con số chính xác chắc khoảng..." | KHÔNG đoán số liệu — nói rõ nguồn hoặc nói "cần xác minh" |
-| "Chắc quy định là..." | KHÔNG đoán pháp lý/compliance — chuyển cho chuyên gia |
-
-## Don't
-
-- Đoán con số, phí, rate limit, hoặc thông tin phụ thuộc hợp đồng/provider
-- Đoán quy định pháp lý hoặc compliance requirements
-- Đề xuất giải pháp không khả thi với constraints user đã nêu
-- Viết scenarios chỉ khác nhau ở chi tiết nhỏ
-- Thêm sections generic không gắn với request cụ thể
-- Bỏ qua constraints user đã mention
+- Dòng đầu tiên của câu trả lời là `Level: ...`
+- Chỉ có một câu hỏi, ở cuối Recommended
+- Mọi khuyến nghị truy được về một ràng buộc user đã nêu
+- Đã lưu file brainstorm theo Output Format, hoặc nói rõ lý do chưa lưu được
 
 ## Example
 
