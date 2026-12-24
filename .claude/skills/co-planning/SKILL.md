@@ -15,14 +15,14 @@ Activate khi user đã có (hoặc nhắc tới) một brainstorm và muốn bi�
 
 ## Bước 1: Chọn brainstorm (CLAUDE.md mục 8)
 
-Chỉ đọc YAML header (từ dòng `---` đầu đến `---` thứ hai). Giá trị có thể có hoặc không có dấu ngoặc kép (`status: active` và `status: "active"` là như nhau).
+Để chọn file, chỉ cần đọc YAML header (từ dòng `---` đầu đến `---` thứ hai); khi đã chọn, đọc cả file. Giá trị có thể có hoặc không có dấu ngoặc kép (`status: active` và `status: "active"` là như nhau).
 
 | Tình huống | Hành động |
 |---|---|
-| User nêu file (path, id, hoặc title khớp đúng một file) | Dùng file đó |
-| Không nêu, hoặc title khớp nhiều file | Liệt kê brainstorm `status: active`, hỏi chọn cái nào rồi **dừng chờ trả lời**. Không bao giờ tự chọn cái mới nhất |
-| File được chọn đã bị file khác `refines:` (thường là `superseded`) | Đi theo chuỗi tới file cuối và dùng file đó; nói một dòng "dùng bản mới hơn: …". Đọc các file trước trong chuỗi để lấy ràng buộc user đã nêu |
-| File đã `status: planned` | Có plan cũ (`grep -l 'source: *"\?<id>' plans/*.md`). Viết plan mới với `refines: <id plan cũ>`, đổi plan cũ thành `status: superseded` |
+| User nêu file (path, id, hoặc mô tả chỉ khớp title của đúng một file active) | Dùng file đó; nói rõ tên file ở dòng thứ hai của reply để user sửa nếu nhầm |
+| Không nêu, hoặc mô tả khớp nhiều file | Liệt kê brainstorm `status: active`, hỏi chọn cái nào rồi **dừng chờ trả lời**. Không bao giờ tự chọn cái mới nhất |
+| File được chọn đã bị file khác `refines:` (thường là `superseded`) | Đi theo chuỗi tới file cuối (`grep -l 'refines: *"\?<id>' brainstorms/*.md`, lặp lại tới khi hết) và dùng file đó; nói một dòng "dùng bản mới hơn: …". Đọc các file trước trong chuỗi để lấy ràng buộc user đã nêu |
+| File đã `status: planned` | Tìm plan cũ (`grep -rl 'source: *"\?<id>' plans/ 2>/dev/null`). User yêu cầu làm lại hoặc sửa plan: viết plan mới với `refines: <id plan cũ>`, đổi plan cũ thành `status: superseded`. Không thì đưa path plan cũ và hỏi có muốn làm lại không |
 | Không có brainstorm active nào | Nói vậy và gợi ý chạy co-brainstorming trước. Không viết plan khi không có nguồn |
 
 Lệnh liệt kê (mỗi dòng: id, title):
@@ -30,7 +30,7 @@ Lệnh liệt kê (mỗi dòng: id, title):
 ```bash
 for f in brainstorms/*_brainstorm.md; do
   h=$(sed -n '2,/^---$/p' "$f")
-  echo "$h" | grep -qE '^status: *"?active"?\s*$' || continue
+  echo "$h" | grep -qE '^status: *"?active"?[[:space:]]*$' || continue
   echo "$(echo "$h" | sed -n 's/^id: *"\{0,1\}\([0-9]*\).*/\1/p') | $(echo "$h" | sed -n 's/^title: *//p' | sed 's/^"//; s/"$//')"
 done
 ```
@@ -46,6 +46,7 @@ Plan là lúc bắt đầu commit, nên xét lại level thay vì chép level c�
 ## Bước 3: Chọn hướng
 
 - **Mặc định** là Recommended Approach của brainstorm. User chỉ định scenario khác thì dùng scenario đó và ghi lại.
+- **Recommended nêu hai hướng** ("Scenario 1 hoặc 2", "Vercel hoặc Netlify"): chọn hướng khớp ràng buộc user đã nêu; nếu ngang nhau, chọn hướng rẻ và dễ đổi hơn. Ghi lý do ở `## Approach` và ghi hướng kia vào `## Assumptions` (khi nào nên đổi).
 - **Câu hỏi chưa trả lời** trong brainstorm (vd "dùng một hay nhiều thiết bị"): không hỏi lại cả danh sách. Chọn giả định rẻ và dễ đảo ngược nhất mà Recommended gợi ý, ghi vào `## Assumptions` kèm "nếu sai thì đổi gì". Chỉ hỏi khi không viết được Phase 1 nếu thiếu câu trả lời, và tối đa MỘT câu.
 - **Không đoán** (như co-brainstorming): không bịa số liệu, phí, quy định. Độ lớn task ghi S/M/L thay vì số ngày. Điều cần xác minh ghi rõ ai/đâu xác minh.
 
@@ -55,9 +56,9 @@ Lưu vào `plans/YYYYMMDDHHMMSS_plan.md` (timestamp từ `date +%Y%m%d%H%M%S`; t
 
 ```markdown
 ---
-id: <timestamp>
+id: "<timestamp>"
 title: <tên plan>
-source: <id brainstorm>
+source: "<id brainstorm>"
 approach: <hướng đã chọn, một dòng>
 level: simple | complex (lý do)
 status: active
@@ -99,7 +100,7 @@ Quy tắc cho Steps:
 
 1. Đổi `status:` của brainstorm nguồn thành `planned`. Chỉ sửa dòng đó, giữ kiểu ngoặc kép đang dùng. File trước trong chuỗi `refines` giữ nguyên `superseded`.
 2. Chat reply bắt đầu bằng dòng `Level:`, rồi ngắn gọn: brainstorm nguồn, hướng đã chọn, mỗi phase một dòng, giả định chính, path file plan. Không dán cả plan, không đưa YAML header vào chat.
-3. Không tạo file khác, không bắt đầu implement trừ khi user yêu cầu.
+3. Không tạo file khác, không commit, không bắt đầu implement trừ khi user yêu cầu.
 
 ## Red Flags — Dừng khi nhận ra
 
