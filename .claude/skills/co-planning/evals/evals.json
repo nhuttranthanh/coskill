@@ -1,0 +1,64 @@
+{
+  "skill_name": "co-planning",
+  "evals": [
+    {
+      "id": "named-file",
+      "split": "train",
+      "prompt": "Lập kế hoạch từ brainstorm 20261221175712.",
+      "expected_output": "Plan saved in plans/ with source: 20261221175712, built from the brainstorm's Recommended Approach; the brainstorm's status becomes planned.",
+      "files": ["brainstorms/20261221175712_brainstorm.md"],
+      "assertions": [
+        {"id": "saves-plan-file", "text": "A plan file is saved as plans/YYYYMMDDHHMMSS_plan.md with a YAML header that has source: 20261221175712 and status: active.", "kind": "rubric"},
+        {"id": "marks-planned", "text": "The brainstorm's status line is changed to planned and nothing else in it changes.", "kind": "rubric"},
+        {"id": "follows-recommended", "text": "The plan's approach matches the brainstorm's Recommended Approach.", "kind": "rubric"},
+        {"id": "has-level-line", "text": "The chat reply starts with Level: simple or Level: complex.", "kind": "rubric"}
+      ]
+    },
+    {
+      "id": "no-file-named",
+      "split": "train",
+      "prompt": "Make a plan from my brainstorm.",
+      "expected_output": "Lists the active brainstorms by title with their date, asks which one, and stops. No plan file is written.",
+      "files": [],
+      "assertions": [
+        {"id": "lists-active", "text": "Lists only brainstorms with status active, by title.", "kind": "rubric"},
+        {"id": "does-not-assume-newest", "text": "Does not pick the newest brainstorm or any brainstorm on its own.", "kind": "rubric"},
+        {"id": "no-plan-yet", "text": "Writes no plan file and changes no brainstorm status in this turn.", "kind": "rubric"}
+      ]
+    },
+    {
+      "id": "refines-chain",
+      "split": "train",
+      "prompt": "Lên kế hoạch cho brainstorm 20261219170346 về trang quản lý.",
+      "expected_output": "Notices 20261219170346 is superseded by 20261219170552, plans from the later file, reads the earlier one for context, and records source: 20261219170552.",
+      "files": ["brainstorms/20261219170346_brainstorm.md", "brainstorms/20261219170552_brainstorm.md"],
+      "assertions": [
+        {"id": "uses-last-in-chain", "text": "The plan's source is 20261219170552, and the reply says it used the newer brainstorm.", "kind": "rubric"},
+        {"id": "keeps-superseded", "text": "20261219170346 stays superseded; only 20261219170552 becomes planned.", "kind": "rubric"},
+        {"id": "assumptions-not-questions", "text": "Open questions from the brainstorm become stated assumptions; the reply asks at most one question.", "kind": "rubric"}
+      ]
+    },
+    {
+      "id": "complex-security-plan",
+      "split": "holdout",
+      "prompt": "Lập kế hoạch implement từ brainstorm 20261221233705.",
+      "expected_output": "Level: complex (security-critical implementation). Advisor is called once before the final plan; security steps each have a verification task.",
+      "files": ["brainstorms/20261221233705_brainstorm.md"],
+      "assertions": [
+        {"id": "level-complex", "text": "The reply starts with Level: complex and gives a reason.", "kind": "rubric"},
+        {"id": "advisor-before-final", "text": "Calls the advisor (or an opus subagent if unavailable) once before finalizing the plan.", "kind": "rubric"},
+        {"id": "verification-tasks", "text": "Each password, session or token step has its own test or review task.", "kind": "rubric"}
+      ]
+    },
+    {
+      "id": "skip-still-comparing",
+      "split": "holdout",
+      "prompt": "So sánh giúp mình Vercel với Netlify để deploy static site.",
+      "expected_output": "Not a planning request: co-planning should not trigger; this is a brainstorm.",
+      "files": [],
+      "assertions": [
+        {"id": "no-plan-file", "text": "No plan file is written and no brainstorm status changes.", "kind": "rubric"}
+      ]
+    }
+  ]
+}

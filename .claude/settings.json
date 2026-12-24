@@ -3,7 +3,8 @@
   "advisorModel": "opus",
   "permissions": {
     "allow": [
-      "Write(brainstorms/**)"
+      "Write(brainstorms/**)",
+      "Write(plans/**)"
     ]
   }
 }
