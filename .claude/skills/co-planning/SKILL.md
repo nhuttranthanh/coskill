@@ -19,7 +19,7 @@ Activate khi user đã có (hoặc nhắc tới) một brainstorm và muốn bi�
 
 | Tình huống | Hành động |
 |---|---|
-| User nêu file (path, id, hoặc mô tả chỉ khớp title của đúng một file active) | Dùng file đó; nói rõ tên file ở dòng thứ hai của reply để user sửa nếu nhầm |
+| User nêu file (path, id, hoặc mô tả chỉ khớp title của đúng một file active) | Dùng file đó; nói rõ tên file ở dòng thứ hai của reply (gộp luôn dòng "dùng bản mới hơn" nếu có) để user sửa nếu nhầm |
 | Không nêu, hoặc mô tả khớp nhiều file | Liệt kê brainstorm `status: active`, hỏi chọn cái nào rồi **dừng chờ trả lời**. Không bao giờ tự chọn cái mới nhất |
 | File được chọn đã bị file khác `refines:` (thường là `superseded`) | Đi theo chuỗi tới file cuối (`grep -l 'refines: *"\?<id>' brainstorms/*.md`, lặp lại tới khi hết) và dùng file đó; nói một dòng "dùng bản mới hơn: …". Đọc các file trước trong chuỗi để lấy ràng buộc user đã nêu |
 | File đã `status: planned` | Tìm plan cũ (`grep -rl 'source: *"\?<id>' plans/ 2>/dev/null`). User yêu cầu làm lại hoặc sửa plan: viết plan mới với `refines: <id plan cũ>`, đổi plan cũ thành `status: superseded`. Không thì đưa path plan cũ và hỏi có muốn làm lại không |
@@ -83,7 +83,7 @@ refines: <id plan cũ>   # chỉ khi làm lại plan
 ### Phase 1: <tên> — <kết quả dùng được>
 - [ ] **T1.1 <task>** (S/M/L)
   - **Mục tiêu:** [một câu: task này cho ra gì, vì sao cần]
-  - **File:** [file hoặc module sẽ tạo/sửa; ghi "(dự kiến)" khi repo chưa có code]
+  - **File:** [file sẽ tạo/sửa trong project mà plan nhắm tới; "(dự kiến)" ghi một lần cuối dòng khi project chưa có code; việc không đụng file (DNS, dashboard) ghi "không đổi file: <làm ở đâu>"]
   - **Nghiệm thu:** [1-3 điều kiểm tra được, mỗi điều một dòng con]
   - **Phụ thuộc:** [T1.x cần xong trước; bỏ dòng nếu không có]
 
@@ -96,8 +96,10 @@ refines: <id plan cũ>   # chỉ khi làm lại plan
 
 Quy tắc cho Steps:
 - 2-4 phase; mỗi phase kết thúc bằng thứ **dùng hoặc kiểm tra được**, không phải "setup xong".
-- 3-7 task mỗi phase, xếp theo thứ tự phụ thuộc. Đánh số `T<phase>.<số>` để task khác và Risks tham chiếu được.
+- Thường 2-6 task mỗi phase, xếp theo thứ tự phụ thuộc; không thêm task chỉ để đủ số. Đánh số `T<phase>.<số>` để task khác và Risks tham chiếu được.
 - Mỗi task là một spec nhỏ với đủ 4 dòng con ở trên (Phụ thuộc có thể bỏ). Một task đủ nhỏ để làm xong trong một lượt làm việc; spec cần quá 3 điều nghiệm thu thì tách task.
+- **Cỡ:** S = một thay đổi nhỏ ở một chỗ; M = vài file hoặc cần thử nhiều trường hợp; L = nên tách thành nhiều task trước khi làm.
+- **Phụ thuộc:** chỉ ghi khi task cần kết quả của task khác, kể cả task ở phase trước; không ghi khi chỉ là thứ tự làm.
 - **File:** chỉ ghi file có thật trong repo hoặc file sẽ tạo mới. Không bịa tên file đang có; repo chưa có code thì ghi tên dự kiến kèm "(dự kiến)".
 - **Nghiệm thu:** mỗi điều kiểm tra được bằng một lệnh, một thao tác, hoặc một quan sát cụ thể ("tải lại trang vẫn còn dữ liệu"), không phải "chạy tốt".
 - Đưa đường lui (rollback, export, abstraction layer) mà brainstorm nhắc tới vào thành task, đừng chỉ ghi trong Risks.
@@ -106,7 +108,7 @@ Quy tắc cho Steps:
 ## Bước 5: Cập nhật và trả lời
 
 1. Đổi `status:` của brainstorm nguồn thành `planned`. Chỉ sửa dòng đó, giữ kiểu ngoặc kép đang dùng. File trước trong chuỗi `refines` giữ nguyên `superseded`.
-2. Chat reply bắt đầu bằng dòng `Level:`, rồi ngắn gọn: brainstorm nguồn, hướng đã chọn, mỗi phase một dòng, giả định chính, path file plan. Không dán cả plan, không đưa YAML header vào chat.
+2. Chat reply bằng ngôn ngữ của user, bắt đầu bằng dòng `Level:`, rồi ngắn gọn: brainstorm nguồn, hướng đã chọn, mỗi phase một dòng, giả định chính, path file plan. Không dán cả plan, không đưa YAML header vào chat.
 3. Không tạo file khác, không commit, không bắt đầu implement trừ khi user yêu cầu.
 
 ## Red Flags — Dừng khi nhận ra

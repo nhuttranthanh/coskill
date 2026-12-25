@@ -1,60 +1,138 @@
 ---
-id: 20261224164236
-title: Trang quản lý task cá nhân (HTML + JS thuần + localStorage)
-source: 20261219170552
-approach: Scenario 1 — một trang HTML + JS thuần, lưu localStorage qua lớp lưu trữ nhỏ, có xuất/nhập JSON
+id: "20261225053708"
+title: Trang quản lý task cá nhân — bản HTML + JS thuần
+source: "20261219170552"
+approach: Scenario 1 — một trang HTML + JS thuần, localStorage qua lớp lưu trữ nhỏ, xuất/nhập JSON
 level: simple
 status: active
 ---
-# Plan: Trang quản lý task cá nhân (HTML + JS thuần + localStorage)
+# Plan: Trang quản lý task cá nhân — bản HTML + JS thuần
 
 ## Goal
-Một trang web mở lên là dùng được ngay để tự quản lý task của riêng bạn: thêm task trong vài giây, lọc theo hạn chót và mức ưu tiên, và không mất dữ liệu nhờ sao lưu JSON.
+Một trang mở lên là dùng được ngay để tự quản lý task: thêm task trong vài thao tác, có hạn chót, ưu tiên và bộ lọc, và dữ liệu không mất nhờ lưu cục bộ kèm sao lưu JSON.
 
 ## Approach
-Theo Recommended Approach của brainstorm: lưu bằng `localStorage` sau một lớp lưu trữ nhỏ, có xuất/nhập JSON. Trong "Scenario 1 hoặc 2", plan chọn **Scenario 1** (JS thuần) vì không cần cài đặt, không phụ thuộc framework, và lớp lưu trữ tách riêng giúp chuyển sang Scenario 2 hoặc 3 sau mà không viết lại logic dữ liệu.
-- Scenario 4 (Supabase/Firebase): để sau, vì kéo theo đăng nhập (sẽ là complex) trong khi hiện chỉ có một người dùng.
-- Scenario 5 (Todoist/Notion): loại, vì yêu cầu là tự tạo trang.
+Recommended của brainstorm nêu Scenario 1 hoặc 2. Chưa biết bạn quen framework nào, nên chọn Scenario 1 (JS thuần): không cài gì, chạy offline, rẻ nhất và dễ đổi nhất. Lưu trữ nằm sau `getTasks`, `saveTask`, `deleteTask` để sau này đổi sang IndexedDB, PWA hoặc backend mà không sửa giao diện.
+- Scenario 4 (Supabase/Firebase): loại ở bản này vì kéo theo đăng nhập, chỉ cần khi dùng nhiều thiết bị.
+- Scenario 5 (Todoist/Notion): loại vì bạn muốn tự xây trang.
 
 ## Assumptions
-- Chỉ dùng trên một thiết bị, một trình duyệt. Nếu sai: thêm Phase PWA (Scenario 3, IndexedDB) hoặc backend (Scenario 4); chỉ thay phần trong `storage.js`.
-- Kiểu xem chính là danh sách. Nếu bạn cần Kanban ngay: đưa Phase 3 lên trước Phase 2.
-- Không cần nhắc việc theo giờ. Nếu sai: cần thông báo của trình duyệt, nên làm cùng PWA, tách thành plan riêng.
-- Dùng JS thuần, không framework. Nếu bạn muốn React/Vue (Scenario 2): giữ nguyên mô hình dữ liệu và `storage.js`, chỉ viết lại phần giao diện.
-- Mục tiêu là tự xây để dùng. Nếu chỉ cần dùng ngay: Todoist/Notion (Scenario 5) rẻ hơn plan này.
+- Dùng trên một thiết bị, một trình duyệt. Nếu sai (cần cả điện thoại): sau Phase 3 nâng lên PWA với IndexedDB (Scenario 3), chỉ thay phần bên trong `js/storage.js`.
+- Viết bằng JS thuần. Nếu bạn muốn dùng hoặc học React/Vue: đổi sang Scenario 2 trước khi bắt đầu Phase 1; mô hình dữ liệu và các hàm lưu trữ giữ nguyên.
+- Xem dạng danh sách. Nếu cần nhìn tiến độ: thêm Kanban (To do, Doing, Done) sau Phase 3, dùng lại trường `status`.
+- Không nhắc việc theo giờ. Nếu cần: đó là việc riêng, đi cùng PWA (cần thông báo).
+- Nhập JSON thay thế toàn bộ dữ liệu sau khi xác nhận, không gộp. Nếu cần gộp: thêm bước so khớp theo `id` trong T2.2.
+- `localStorage` đủ cho số task cá nhân (brainstorm: vài trăm task). Nếu vượt: chuyển sang IndexedDB phía sau lớp lưu trữ.
 
 ## Scope
-- **Làm:** thêm/sửa/xóa/đánh dấu hoàn thành; hạn chót, mức ưu tiên, nhãn; tìm kiếm, lọc, sắp xếp; xuất/nhập JSON; Kanban nếu thấy cần sau Phase 2.
-- **Để sau:** đồng bộ nhiều thiết bị, đăng nhập, nhắc việc, task con, task lặp lại, kéo thả sắp xếp thứ tự, xem theo lịch.
+- **Làm:** thêm, sửa, xóa, đánh dấu hoàn thành; ghi chú; hạn chót; mức ưu tiên; tìm kiếm; lọc và sắp xếp; xuất và nhập JSON; kiểm tra đầu vào; hiển thị ghi chú an toàn.
+- **Để sau:** nhãn hoặc dự án, kéo thả sắp xếp (trường `order`), Kanban, xem lịch, task con, task lặp lại, nhắc việc, PWA, đồng bộ nhiều thiết bị, đăng nhập.
 
 ## Steps
-### Phase 1: Danh sách task dùng được hằng ngày, có sao lưu
-- [ ] Định nghĩa mô hình task `id, title, note, status, priority, dueDate, tags, createdAt, order` — xong khi: có một hàm tạo task mặc định và một task mẫu đúng các trường này (S)
-- [ ] Viết lớp lưu trữ `storage.js` với `getTasks`, `saveTask`, `deleteTask` dùng `localStorage`; giao diện không gọi `localStorage` trực tiếp — xong khi: tìm `localStorage` trong code chỉ thấy trong `storage.js`, và dữ liệu còn nguyên sau khi tải lại trang (S)
-- [ ] Trang `index.html` hiển thị danh sách và form thêm task — xong khi: gõ tiêu đề rồi Enter là task xuất hiện ngay trong danh sách (S)
-- [ ] Sửa, xóa có xác nhận, đánh dấu hoàn thành — xong khi: cả ba thao tác chạy được và còn nguyên sau khi tải lại trang (M)
-- [ ] Kiểm tra đầu vào và chống chèn HTML — xong khi: tiêu đề rỗng hoặc quá dài bị từ chối kèm thông báo, và ghi chú chứa `<script>` hiển thị dưới dạng chữ, không chạy (S)
-- [ ] Xuất và nhập JSON (file có trường `version`) — xong khi: xuất file, xóa dữ liệu trình duyệt, nhập lại thì danh sách giống hệt trước; file sai định dạng bị từ chối và dữ liệu hiện có không bị ghi đè (M)
+### Phase 1: Danh sách task cơ bản — thêm, sửa, xóa, hoàn thành, còn nguyên sau khi tải lại
+- [ ] **T1.1 Lớp lưu trữ localStorage** (S)
+  - **Mục tiêu:** gom mọi thao tác đọc/ghi vào `getTasks`, `saveTask`, `deleteTask` để giao diện không gọi `localStorage` trực tiếp, làm đường lui khi đổi nơi lưu.
+  - **File:** `js/storage.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Trong console: `saveTask({title: "a"})`, tải lại trang, `getTasks()` trả về task đó với `id` và `createdAt`.
+    - `deleteTask(id)` rồi tải lại: task không còn trong `getTasks()`.
+    - `grep -n localStorage js/*.js` chỉ ra kết quả trong `js/storage.js`.
+- [ ] **T1.2 Trang khung và hiển thị danh sách** (S)
+  - **Mục tiêu:** có trang mở trực tiếp trong trình duyệt và hiện các task đang lưu.
+  - **File:** `index.html`, `css/style.css`, `js/app.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Mở `index.html` bằng đúng đường dẫn file (không chạy server) trên Chrome và Firefox: trang hiện, console không có lỗi.
+    - Chưa có task: hiện dòng "Chưa có task".
+    - Có task lưu sẵn từ T1.1: hiện đúng tiêu đề, task chưa hoàn thành đứng trước.
+  - **Phụ thuộc:** T1.1
+- [ ] **T1.3 Thêm task nhanh, có kiểm tra đầu vào** (S)
+  - **Mục tiêu:** thêm task chỉ bằng gõ tiêu đề và Enter, chặn dữ liệu rác ngay từ đầu.
+  - **File:** `js/app.js`, `js/validate.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Gõ tiêu đề, nhấn Enter: task hiện ngay trong danh sách, ô nhập được xóa và vẫn giữ con trỏ.
+    - Tiêu đề rỗng hoặc chỉ có khoảng trắng: không thêm, hiện thông báo lỗi cạnh ô nhập.
+    - Tiêu đề dài hơn giới hạn đặt trong `js/validate.js`: không thêm, thông báo nêu giới hạn.
+  - **Phụ thuộc:** T1.2
+- [ ] **T1.4 Sửa, xóa có xác nhận, đánh dấu hoàn thành** (M)
+  - **Mục tiêu:** đủ vòng đời một task, kể cả ghi chú.
+  - **File:** `js/app.js`, `css/style.css` (dự kiến)
+  - **Nghiệm thu:**
+    - Sửa tiêu đề và ghi chú, tải lại trang: nội dung mới vẫn còn; sửa thành tiêu đề rỗng bị từ chối như T1.3.
+    - Bấm xóa hiện hộp xác nhận; chọn Hủy thì task còn, chọn Đồng ý thì task mất và không quay lại sau khi tải lại.
+    - Tick hoàn thành: task đổi kiểu hiển thị (gạch ngang hoặc mờ), trạng thái còn sau khi tải lại, bỏ tick được.
+  - **Phụ thuộc:** T1.3
+- [ ] **T1.5 Hiển thị ghi chú an toàn** (S)
+  - **Mục tiêu:** không cho nội dung task chạy như HTML hay script khi hiển thị.
+  - **File:** `js/app.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Tạo task có tiêu đề và ghi chú `<img src=x onerror=alert(1)>`: hiện nguyên chuỗi dạng chữ, không bật hộp alert.
+    - `grep -n innerHTML js/*.js` không có chỗ nào gán nội dung task (chỉ dùng `textContent` hoặc tạo phần tử).
+  - **Phụ thuộc:** T1.4
 
-### Phase 2: Tổ chức công việc — hạn chót, ưu tiên, nhãn, lọc
-- [ ] Thêm hạn chót, mức ưu tiên, nhãn vào form và danh sách — xong khi: đặt được cả ba trường, ngày không hợp lệ bị từ chối, và giá trị hiển thị đúng trên mỗi task (M)
-- [ ] Bộ lọc theo trạng thái, mức ưu tiên, nhãn — xong khi: chọn từng bộ lọc chỉ còn task khớp, bỏ lọc thì hiện lại đủ (M)
-- [ ] Tìm kiếm theo tiêu đề và ghi chú — xong khi: gõ một từ chỉ còn task chứa từ đó (S)
-- [ ] Sắp xếp theo hạn chót, mức ưu tiên, ngày tạo — xong khi: đổi kiểu sắp xếp thì thứ tự đổi đúng, task không có hạn chót nằm cuối khi sắp theo hạn chót (S)
-- [ ] Đánh dấu task quá hạn — xong khi: task có hạn chót trước hôm nay và chưa xong được làm nổi bật (S)
-- [ ] Cập nhật xuất/nhập JSON cho các trường mới — xong khi: file xuất ở Phase 1 vẫn nhập được (trường thiếu nhận giá trị mặc định) (S)
+### Phase 2: Không mất dữ liệu — sao lưu, khôi phục, chịu được dữ liệu hỏng
+- [ ] **T2.1 Xuất JSON** (S)
+  - **Mục tiêu:** tải toàn bộ task về một file để giữ bản sao ngoài trình duyệt.
+  - **File:** `js/backup.js`, `index.html` (dự kiến)
+  - **Nghiệm thu:**
+    - Bấm "Xuất": tải về một file `.json`, tên có ngày xuất.
+    - Mở file bằng trình soạn thảo: có đủ mọi task với đủ các trường của mô hình dữ liệu, kèm trường phiên bản định dạng.
+  - **Phụ thuộc:** T1.1
+- [ ] **T2.2 Nhập JSON có kiểm tra** (M)
+  - **Mục tiêu:** khôi phục từ file đã xuất mà không phá dữ liệu đang có khi file sai.
+  - **File:** `js/backup.js`, `js/validate.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Xuất file, xóa dữ liệu trang trong DevTools (Application > Local Storage), nhập lại file: danh sách giống hệt trước khi xóa.
+    - Nhập file không phải JSON, hoặc JSON thiếu `title`: bị từ chối với thông báo, danh sách hiện có không đổi.
+    - Trước khi thay thế, hiện hộp xác nhận nêu số task sẽ bị thay; chọn Hủy thì không đổi gì.
+  - **Phụ thuộc:** T2.1
+- [ ] **T2.3 Xử lý dữ liệu lưu bị hỏng** (S)
+  - **Mục tiêu:** khi `localStorage` chứa dữ liệu đọc không được, trang vẫn mở và không ghi đè mất bản cũ.
+  - **File:** `js/storage.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Sửa tay giá trị lưu trong DevTools thành chuỗi không phải JSON, tải lại: trang không trắng, hiện cảnh báo dữ liệu hỏng.
+    - Sau cảnh báo, chuỗi gốc vẫn còn (giữ ở một key sao lưu riêng) cho đến khi bạn chủ động xóa.
+  - **Phụ thuộc:** T1.1
 
-### Phase 3 (chỉ làm nếu sau Phase 2 thấy cần): Xem dạng Kanban
-- [ ] Chế độ xem Kanban với ba cột To do, Doing, Done theo `status` — xong khi: chuyển qua lại giữa danh sách và Kanban mà không mất bộ lọc đang chọn (M)
-- [ ] Chuyển task giữa các cột bằng nút (chưa kéo thả) — xong khi: bấm chuyển thì task sang cột mới và còn đúng sau khi tải lại trang (S)
-- [ ] Đếm số task mỗi cột — xong khi: số trên tiêu đề cột khớp số thẻ trong cột (S)
+### Phase 3: Sắp xếp công việc — hạn chót, ưu tiên, tìm và lọc
+- [ ] **T3.1 Thêm hạn chót và mức ưu tiên** (M)
+  - **Mục tiêu:** mỗi task có `dueDate` và `priority` để biết việc nào làm trước.
+  - **File:** `js/app.js`, `js/validate.js`, `index.html` (dự kiến)
+  - **Nghiệm thu:**
+    - Đặt hạn chót và ưu tiên (cao, vừa, thấp) khi thêm hoặc sửa; tải lại vẫn còn.
+    - Ngày không hợp lệ bị từ chối; để trống hạn chót được chấp nhận.
+    - Task quá hạn chưa hoàn thành hiện khác biệt rõ (màu hoặc nhãn "Quá hạn").
+  - **Phụ thuộc:** T1.4
+- [ ] **T3.2 Tìm kiếm theo tiêu đề và ghi chú** (S)
+  - **Mục tiêu:** tìm nhanh một task khi danh sách dài.
+  - **File:** `js/app.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Gõ một từ: chỉ còn task có từ đó trong tiêu đề hoặc ghi chú, không phân biệt hoa thường.
+    - Xóa ô tìm: danh sách đầy đủ trở lại.
+  - **Phụ thuộc:** T1.2
+- [ ] **T3.3 Lọc và sắp xếp** (M)
+  - **Mục tiêu:** xem riêng việc chưa xong, việc ưu tiên cao, và xếp theo hạn chót.
+  - **File:** `js/app.js`, `index.html` (dự kiến)
+  - **Nghiệm thu:**
+    - Lọc theo trạng thái (tất cả, chưa xong, đã xong) và theo ưu tiên; kết hợp được với ô tìm của T3.2.
+    - Sắp xếp theo hạn chót gần nhất hoặc theo ưu tiên; task không có hạn chót nằm cuối.
+    - Bộ lọc và cách sắp xếp đang chọn còn nguyên sau khi tải lại.
+  - **Phụ thuộc:** T3.1, T3.2
+- [ ] **T3.4 Kiểm tra sao lưu với trường mới** (S)
+  - **Mục tiêu:** bảo đảm file xuất từ Phase 2 vẫn nhập được sau khi thêm `dueDate` và `priority`.
+  - **File:** `js/backup.js`, `js/validate.js` (dự kiến)
+  - **Nghiệm thu:**
+    - Nhập một file xuất trước Phase 3 (không có `dueDate`, `priority`): thành công, task nhận ưu tiên mặc định và không có hạn chót.
+    - Xuất rồi nhập lại sau Phase 3: hạn chót và ưu tiên giữ nguyên.
+  - **Phụ thuộc:** T2.2, T3.1
 
 ## Risks & Checks
-- Dữ liệu `localStorage` mất khi xóa dữ liệu trình duyệt hoặc dùng chế độ ẩn danh → nút xuất JSON ở Phase 1; nên xuất định kỳ. Thông báo cho bạn khi trình duyệt không cho ghi.
-- `localStorage` có giới hạn dung lượng (brainstorm ước tính đủ cho vài trăm task) → nếu ghi lỗi do đầy thì báo lỗi thay vì mất im lặng; khi vượt, chuyển `storage.js` sang IndexedDB.
-- Đổi mô hình dữ liệu làm hỏng file sao lưu cũ → trường `version` và giá trị mặc định khi nhập, kiểm tra ở task cuối Phase 2.
+- Xóa dữ liệu trình duyệt hoặc dùng cửa sổ ẩn danh làm mất task → T2.1, T2.2 sao lưu; không dùng trang ở chế độ ẩn danh.
+- Nội dung task chạy như HTML → T1.5.
+- Mở bằng đường dẫn file: Chrome chặn `<script type="module">` khi mở qua `file://` → dùng thẻ `<script>` thường theo thứ tự, kiểm tra trong T1.2; nếu muốn dùng module thì chạy qua một server tĩnh cục bộ.
+- Phạm vi phình (task con, lặp lại, nhắc việc) → giữ ở **Để sau** đến khi Phase 3 xong và bạn đã dùng thật một thời gian.
 
 ## Done when
-- Dùng được hằng ngày trên một trình duyệt: thêm, sửa, xóa, hoàn thành, lọc, tìm, sắp xếp đều chạy và còn nguyên sau khi tải lại trang.
-- Xuất rồi nhập lại JSON trên trình duyệt đã xóa dữ liệu cho ra đúng danh sách cũ.
-- Chỉ `storage.js` chạm tới `localStorage`.
+- Mở `index.html` không cần cài gì: thêm task bằng gõ tiêu đề và Enter; sửa, xóa có xác nhận, hoàn thành đều còn sau khi tải lại.
+- Xuất, xóa dữ liệu trang, nhập lại: danh sách khôi phục đủ, kể cả hạn chót và ưu tiên.
+- Tìm, lọc và sắp xếp cho kết quả đúng trên một danh sách thử có task quá hạn, task không có hạn chót và đủ ba mức ưu tiên.
+- Mọi điều nghiệm thu của T1.1 đến T3.4 đã được đánh dấu.
