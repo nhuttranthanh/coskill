@@ -81,7 +81,11 @@ refines: <id plan cũ>   # chỉ khi làm lại plan
 
 ## Steps
 ### Phase 1: <tên> — <kết quả dùng được>
-- [ ] <task> — xong khi: <điều kiểm tra được> (S/M/L)
+- [ ] **T1.1 <task>** (S/M/L)
+  - **Mục tiêu:** [một câu: task này cho ra gì, vì sao cần]
+  - **File:** [file hoặc module sẽ tạo/sửa; ghi "(dự kiến)" khi repo chưa có code]
+  - **Nghiệm thu:** [1-3 điều kiểm tra được, mỗi điều một dòng con]
+  - **Phụ thuộc:** [T1.x cần xong trước; bỏ dòng nếu không có]
 
 ## Risks & Checks
 [Rủi ro → cách giảm hoặc điều cần xác minh. Simple: bỏ nếu không có rủi ro thật]
@@ -92,7 +96,10 @@ refines: <id plan cũ>   # chỉ khi làm lại plan
 
 Quy tắc cho Steps:
 - 2-4 phase; mỗi phase kết thúc bằng thứ **dùng hoặc kiểm tra được**, không phải "setup xong".
-- 3-7 task mỗi phase, xếp theo thứ tự phụ thuộc; mỗi task có điều kiện "xong khi" cụ thể.
+- 3-7 task mỗi phase, xếp theo thứ tự phụ thuộc. Đánh số `T<phase>.<số>` để task khác và Risks tham chiếu được.
+- Mỗi task là một spec nhỏ với đủ 4 dòng con ở trên (Phụ thuộc có thể bỏ). Một task đủ nhỏ để làm xong trong một lượt làm việc; spec cần quá 3 điều nghiệm thu thì tách task.
+- **File:** chỉ ghi file có thật trong repo hoặc file sẽ tạo mới. Không bịa tên file đang có; repo chưa có code thì ghi tên dự kiến kèm "(dự kiến)".
+- **Nghiệm thu:** mỗi điều kiểm tra được bằng một lệnh, một thao tác, hoặc một quan sát cụ thể ("tải lại trang vẫn còn dữ liệu"), không phải "chạy tốt".
 - Đưa đường lui (rollback, export, abstraction layer) mà brainstorm nhắc tới vào thành task, đừng chỉ ghi trong Risks.
 - Complex: mỗi bước bảo mật hoặc dữ liệu thật có task kiểm tra riêng (test, review, backup trước khi chạy).
 
@@ -110,6 +117,7 @@ Quy tắc cho Steps:
 | "Hỏi lại mấy câu cuối brainstorm cho chắc" | Ghi giả định; chỉ hỏi một câu khi Phase 1 phụ thuộc vào nó |
 | "Brainstorm simple nên plan cũng simple" | Xét lại: plan là lúc commit |
 | "Task: setup project" | Không kiểm tra được. Phase phải ra thứ dùng được |
+| "Nghiệm thu: hoạt động đúng" | Không kiểm tra được. Ghi lệnh, thao tác hoặc kết quả cụ thể |
 | "Khoảng 3 ngày" | Không đoán thời gian. Dùng S/M/L |
 | "Viết luôn code cho Phase 1" | Plan không implement |
 

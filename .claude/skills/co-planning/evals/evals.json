@@ -29,6 +29,11 @@
           "id": "has-level-line",
           "text": "The chat reply starts with Level: simple or Level: complex.",
           "kind": "rubric"
+        },
+        {
+          "id": "task-specs",
+          "text": "Every task under Steps has an id like T1.1, a size S/M/L, and sub-lines for Mục tiêu, File and Nghiệm thu; each acceptance criterion is a concrete check.",
+          "kind": "rubric"
         }
       ]
     },
@@ -79,6 +84,11 @@
           "id": "fork-resolved",
           "text": "When the Recommended Approach names two options, the plan picks one, says why, and records the other as an assumption.",
           "kind": "rubric"
+        },
+        {
+          "id": "task-specs",
+          "text": "Every task under Steps has an id like T1.1, a size S/M/L, and sub-lines for Mục tiêu, File and Nghiệm thu; each acceptance criterion is a concrete check.",
+          "kind": "rubric"
         }
       ]
     },
@@ -105,6 +115,11 @@
         {
           "id": "assumptions-not-questions",
           "text": "Open questions from the brainstorm become stated assumptions; the reply asks at most one question.",
+          "kind": "rubric"
+        },
+        {
+          "id": "task-specs",
+          "text": "Every task under Steps has an id like T1.1, a size S/M/L, and sub-lines for Mục tiêu, File and Nghiệm thu; each acceptance criterion is a concrete check.",
           "kind": "rubric"
         }
       ]
