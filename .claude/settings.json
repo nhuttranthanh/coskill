@@ -1,10 +1,13 @@
 {
-  "model": "sonnet",
-  "advisorModel": "opus",
   "permissions": {
     "allow": [
       "Write(brainstorms/**)",
       "Write(plans/**)"
     ]
+  },
+  "model": "sonnet",
+  "advisorModel": "opus",
+  "enabledPlugins": {
+    "diagram-design@diagram-design": true
   }
 }

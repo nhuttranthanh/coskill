@@ -22,7 +22,7 @@ Activate khi user đã có (hoặc nhắc tới) một brainstorm và muốn bi�
 | User nêu file (path, id, hoặc mô tả chỉ khớp title của đúng một file active) | Dùng file đó; nói rõ tên file ở dòng thứ hai của reply (gộp luôn dòng "dùng bản mới hơn" nếu có) để user sửa nếu nhầm |
 | Không nêu, hoặc mô tả khớp nhiều file | Liệt kê brainstorm `status: active`, hỏi chọn cái nào rồi **dừng chờ trả lời**. Không bao giờ tự chọn cái mới nhất |
 | File được chọn đã bị file khác `refines:` (thường là `superseded`) | Đi theo chuỗi tới file cuối (`grep -l 'refines: *"\?<id>' brainstorms/*.md`, lặp lại tới khi hết) và dùng file đó; nói một dòng "dùng bản mới hơn: …". Đọc các file trước trong chuỗi để lấy ràng buộc user đã nêu |
-| File đã `status: planned` | Tìm plan cũ (`grep -rl 'source: *"\?<id>' plans/ 2>/dev/null`). User yêu cầu làm lại hoặc sửa plan: viết plan mới với `refines: <id plan cũ>`, đổi plan cũ thành `status: superseded`. Không thì đưa path plan cũ và hỏi có muốn làm lại không |
+| File đã `status: planned` | Tìm plan cũ (`grep -rl 'source: *"\?<id>' plans/*/plan.md 2>/dev/null`). User yêu cầu làm lại hoặc sửa plan: viết plan mới với `refines: <id plan cũ>`, đổi plan cũ thành `status: superseded`. Không thì đưa path plan cũ và hỏi có muốn làm lại không |
 | Không có brainstorm active nào | Nói vậy và gợi ý chạy co-brainstorming trước. Không viết plan khi không có nguồn |
 
 Lệnh liệt kê (mỗi dòng: id, title):
@@ -52,7 +52,21 @@ Plan là lúc bắt đầu commit, nên xét lại level thay vì chép level c�
 
 ## Bước 4: Viết plan
 
-Lưu vào `plans/YYYYMMDDHHMMSS_plan.md` (timestamp từ `date +%Y%m%d%H%M%S`; tạo folder nếu chưa có). Viết bằng ngôn ngữ của brainstorm nguồn.
+Tạo folder `plans/YYYYMMDDHHMMSS_plan/` (timestamp từ `date +%Y%m%d%H%M%S`; tạo `plans/` nếu chưa có). Viết bằng ngôn ngữ của brainstorm nguồn. Cấu trúc output:
+
+```text
+plans/<timestamp>_plan/
+  plan.md              ← tổng quan: goal, approach, phases, risks
+  specs/
+    T1.1_<slug>.md     ← spec chi tiết cho từng task
+    T1.2_<slug>.md
+    T2.1_<slug>.md
+    ...
+```
+
+`<slug>` là tên task viết thường, dấu gạch ngang, không dấu tiếng Việt (vd `T1.1_tao-schema-db.md`, `T2.3_api-login.md`).
+
+### plan.md — tổng quan
 
 ```markdown
 ---
@@ -79,13 +93,18 @@ refines: <id plan cũ>   # chỉ khi làm lại plan
 - **Làm:** ...
 - **Để sau:** ...
 
-## Steps
+## Phases
+
 ### Phase 1: <tên> — <kết quả dùng được>
-- [ ] **T1.1 <task>** (S/M/L)
-  - **Mục tiêu:** [một câu: task này cho ra gì, vì sao cần]
-  - **File:** [file sẽ tạo/sửa trong project mà plan nhắm tới; "(dự kiến)" ghi một lần cuối dòng khi project chưa có code; việc không đụng file (DNS, dashboard) ghi "không đổi file: <làm ở đâu>"]
-  - **Nghiệm thu:** [1-3 điều kiểm tra được, mỗi điều một dòng con]
-  - **Phụ thuộc:** [T1.x cần xong trước; bỏ dòng nếu không có]
+| Task | Cỡ | Mô tả | Spec |
+|------|----|-------|------|
+| T1.1 | S | <tên task ngắn> | [specs/T1.1_<slug>.md](specs/T1.1_<slug>.md) |
+| T1.2 | M | <tên task ngắn> | [specs/T1.2_<slug>.md](specs/T1.2_<slug>.md) |
+
+### Phase 2: <tên> — <kết quả dùng được>
+| Task | Cỡ | Mô tả | Spec |
+|------|----|-------|------|
+| T2.1 | M | <tên task ngắn> | [specs/T2.1_<slug>.md](specs/T2.1_<slug>.md) |
 
 ## Risks & Checks
 [Rủi ro → cách giảm hoặc điều cần xác minh. Simple: bỏ nếu không có rủi ro thật]
@@ -94,22 +113,62 @@ refines: <id plan cũ>   # chỉ khi làm lại plan
 [Tiêu chí cho cả plan, kiểm tra được]
 ```
 
-Quy tắc cho Steps:
+### specs/T*.md — spec cho từng task
+
+```markdown
+---
+id: T1.1
+plan: "<plan-id>"
+title: "<tên task>"
+size: S | M | L
+status: pending
+depends_on: []          # bỏ trống nếu không phụ thuộc task khác
+---
+# T1.1: <tên task>
+
+## Mục tiêu
+[Task này cho ra gì, vì sao cần — 1-2 câu]
+
+## Context
+[Phase nào, sau task nào (nếu có), input cần gì từ bước trước]
+
+## Chi tiết
+[Cụ thể cần làm gì — đủ rõ để ngồi code mà không cần đọc lại plan.md.
+Liệt kê các bước nhỏ nếu task là M; nếu S thì 1-2 câu là đủ]
+
+## Files
+[Mỗi file một dòng: path — tạo mới / sửa — mô tả ngắn.
+File có thật trong repo hoặc file sẽ tạo mới; repo chưa có code thì ghi "(dự kiến)".
+Việc không đụng file (DNS, dashboard) ghi "không đổi file: <làm ở đâu>"]
+
+## Nghiệm thu
+- [ ] [Điều kiểm tra được bằng lệnh, thao tác, hoặc quan sát cụ thể]
+- [ ] [1-3 điều; spec cần quá 3 thì tách task]
+```
+
+### Quy tắc chung
+
+**Phases:**
 - 2-4 phase; mỗi phase kết thúc bằng thứ **dùng hoặc kiểm tra được**, không phải "setup xong".
-- Thường 2-6 task mỗi phase, xếp theo thứ tự phụ thuộc; không thêm task chỉ để đủ số. Đánh số `T<phase>.<số>` để task khác và Risks tham chiếu được.
-- Mỗi task là một spec nhỏ với đủ 4 dòng con ở trên (Phụ thuộc có thể bỏ). Một task đủ nhỏ để làm xong trong một lượt làm việc; spec cần quá 3 điều nghiệm thu thì tách task.
+
+**Tasks & Specs:**
+- Thường 2-6 task mỗi phase, xếp theo thứ tự phụ thuộc; không thêm task chỉ để đủ số. Đánh số `T<phase>.<số>`.
+- Mỗi task tạo một file spec riêng. Một task đủ nhỏ để làm xong trong một lượt làm việc; spec cần quá 3 điều nghiệm thu thì tách task.
 - **Cỡ:** S = một thay đổi nhỏ ở một chỗ; M = vài file hoặc cần thử nhiều trường hợp; L = nên tách thành nhiều task trước khi làm.
-- **Phụ thuộc:** chỉ ghi khi task cần kết quả của task khác, kể cả task ở phase trước; không ghi khi chỉ là thứ tự làm.
-- **File:** chỉ ghi file có thật trong repo hoặc file sẽ tạo mới. Không bịa tên file đang có; repo chưa có code thì ghi tên dự kiến kèm "(dự kiến)".
+- **depends_on:** chỉ ghi khi task cần kết quả của task khác, kể cả task ở phase trước; không ghi khi chỉ là thứ tự làm.
+- **Files:** chỉ ghi file có thật trong repo hoặc file sẽ tạo mới. Không bịa tên file đang có.
 - **Nghiệm thu:** mỗi điều kiểm tra được bằng một lệnh, một thao tác, hoặc một quan sát cụ thể ("tải lại trang vẫn còn dữ liệu"), không phải "chạy tốt".
+- **Chi tiết:** phần quan trọng nhất — viết đủ rõ để implement mà không cần quay lại đọc brainstorm hay plan.md. Ghi rõ input/output, edge case cần xử lý, pattern hoặc convention cần tuân theo.
 - Đưa đường lui (rollback, export, abstraction layer) mà brainstorm nhắc tới vào thành task, đừng chỉ ghi trong Risks.
 - Complex: mỗi bước bảo mật hoặc dữ liệu thật có task kiểm tra riêng (test, review, backup trước khi chạy).
+
+**Status trên spec:** `pending` → `doing` → `done`. Chỉ skill viết status ban đầu là `pending`; user hoặc agent implement sẽ cập nhật khi làm.
 
 ## Bước 5: Cập nhật và trả lời
 
 1. Đổi `status:` của brainstorm nguồn thành `planned`. Chỉ sửa dòng đó, giữ kiểu ngoặc kép đang dùng. File trước trong chuỗi `refines` giữ nguyên `superseded`.
-2. Chat reply bằng ngôn ngữ của user, bắt đầu bằng dòng `Level:`, rồi ngắn gọn: brainstorm nguồn, hướng đã chọn, mỗi phase một dòng, giả định chính, path file plan. Không dán cả plan, không đưa YAML header vào chat.
-3. Không tạo file khác, không commit, không bắt đầu implement trừ khi user yêu cầu.
+2. Chat reply bằng ngôn ngữ của user, bắt đầu bằng dòng `Level:`, rồi ngắn gọn: brainstorm nguồn, hướng đã chọn, mỗi phase một dòng (kèm số task và tổng cỡ), giả định chính, path folder plan. Không dán cả plan, không đưa YAML header vào chat.
+3. Không commit, không bắt đầu implement trừ khi user yêu cầu.
 
 ## Red Flags — Dừng khi nhận ra
 
