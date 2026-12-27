@@ -101,10 +101,10 @@ Trước khi chọn hướng, xác định infrastructure cho dự án:
 
 ## Bước 4: Viết plan
 
-Tạo folder `$PLAN_DIR/YYYYMMDDHHMMSS_plan/` (timestamp từ `date +%Y%m%d%H%M%S`; `$PLAN_DIR` từ Bước 0 — `.coskill/plans/` khi plugin, `plans/` khi trong repo coskill). Viết bằng ngôn ngữ của brainstorm nguồn. Cấu trúc output:
+Tạo folder `$PLAN_DIR/YYYYMMDDHHMMSS_<slug>_plan/` (timestamp từ `date +%Y%m%d%H%M%S`; `<slug>` lowercase, dấu gạch ngang, không dấu tiếng Việt, tối đa 4 từ — tự suggest từ goal/brainstorm title; `$PLAN_DIR` từ Bước 0 — `.coskill/plans/` khi plugin, `plans/` khi trong repo coskill). Viết bằng ngôn ngữ của brainstorm nguồn. Cấu trúc output:
 
 ```text
-$PLAN_DIR/<timestamp>_plan/
+$PLAN_DIR/<timestamp>_<slug>_plan/
   plan.md              ← tổng quan: goal, approach, phases, risks
   specs/
     T1.1_<slug>.md     ← spec chi tiết cho từng task
