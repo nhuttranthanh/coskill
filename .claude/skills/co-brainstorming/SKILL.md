@@ -65,16 +65,19 @@ mkdir -p "$BRAINSTORM_DIR"
 
 ### Bước 0.5: Validate Minimum Context
 
-Sau khi đọc, kiểm tra 3 trường từ CLAUDE.md + user input + conversation:
-- **Goal**: user muốn giải quyết/khám phá gì?
-- **Constraints**: có ít nhất 1 ràng buộc cụ thể? (tech stack, team size, timeline, budget)
-- **Context**: project đang ở phase nào? (mới, đang build, refactor)
+Kiểm tra 3 trường — ưu tiên lấy từ CLAUDE.md và conversation trước, chỉ hỏi khi thật sự thiếu:
+
+- **Goal**: user muốn giải quyết/khám phá gì? (từ request của user)
+- **Constraints**: có ít nhất 1 ràng buộc kỹ thuật hoặc dự án? Nếu CLAUDE.md đã có tech stack, architecture, hoặc conventions → field này **đã pass**, không hỏi lại
+- **Context**: project đang ở phase nào? Nếu CLAUDE.md có § Architecture hoặc có code trong repo → field này **đã pass**
+
+**Quy tắc quan trọng:** câu hỏi business scope (bao nhiêu cửa hàng, có bán online không, bao nhiêu user, mô hình giá) KHÔNG phải validation — đó là nội dung brainstorm, thuộc Bước 2-4. Bước 0.5 chỉ kiểm tra đủ context **kỹ thuật** để brainstorm có hướng.
 
 | Tình huống | Hành động |
 |---|---|
-| Đủ cả 3 | Tiếp Bước 1 |
-| Thiếu 1-2 trường | Hỏi MỘT câu gộp các trường thiếu, nêu rõ từng trường cần gì. Dừng chờ trả lời |
-| Thiếu cả 3 | Hỏi: "Để brainstorm cụ thể, cho tôi biết: (1) goal — muốn giải quyết gì, (2) constraints — giới hạn gì (stack, team, timeline), (3) context — project đang ở đâu". Dừng chờ |
+| Đủ cả 3 (kể cả lấy từ CLAUDE.md) | Tiếp Bước 1 |
+| Thiếu 1-2 trường và CLAUDE.md không có | Hỏi MỘT câu gộp các trường thiếu. Dừng chờ trả lời |
+| Thiếu cả 3, không có CLAUDE.md | Hỏi: "Để brainstorm cụ thể, cho tôi biết: (1) goal — muốn giải quyết gì, (2) constraints — giới hạn kỹ thuật gì (stack, architecture), (3) context — project đang ở đâu (mới/đang build/refactor)". Dừng chờ |
 
 Câu hỏi validation này KHÔNG tính vào quota "MỘT câu hỏi" ở Recommended — đây là đầu vào, không phải phân tích.
 
