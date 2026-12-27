@@ -2,7 +2,7 @@
 name: co-conventions
 description: "Coding conventions cho project. Load đúng stack rules (Next.js, Spring Boot, v.v.) từ CLAUDE.md § Architecture. Dùng khi viết code, review code, tạo file mới. Triggers: conventions, coding rules, review code, style guide."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   category: coding
   tags: [conventions, nextjs, springboot, coding-rules]
 ---
@@ -36,12 +36,30 @@ ls stacks/
 | Architecture nêu >1 stack FE hoặc >1 stack BE (vd "Next.js web + React Native mobile") và user không nêu rõ đang làm phần nào | Hỏi MỘT câu: "Architecture có [X] và [Y], bạn đang code phần nào?" Dừng chờ |
 | Không có § Architecture hoặc không có CLAUDE.md | List các folder trong `stacks/` và hỏi user chọn. Dừng chờ |
 
+### Bước 2.5: Resolve UI kit
+
+Khi task liên quan đến giao diện (viết UI, review component, tạo page):
+
+1. **Architecture chốt rõ 1 kit** (vd `UI kit: shadcn/ui`) → load `stacks/ui/ui-<slug>.md`
+2. **Architecture không chốt hoặc nêu nhiều kit** → scan:
+
+   ```bash
+   ls stacks/ui/ui-*.md
+   ```
+
+   - 0 file → skip UI conventions
+   - 1 file → load file đó
+   - \>1 file → hỏi MỘT câu: "Có [list UI kits], project này dùng bộ nào?" Dừng chờ
+3. **Không có § Architecture** → dùng kết quả scan ở trên
+
+UI kit files nằm trong `stacks/ui/` (dùng chung cho mọi FE stack), không gắn vào folder stack FE cụ thể.
+
 ### Bước 3: Load conventions
 
 - Frontend → đọc `stacks/<fe-stack>/rules.md`
 - Backend → đọc `stacks/<be-stack>/rules.md`
 - Cả hai → đọc cả hai
-- Viết giao diện → đọc thêm đúng một file bộ UI (`ui-shadcn.md` hoặc `ui-antd.md`) trong cùng folder stack FE theo dòng "UI kit" trong Architecture
+- Viết giao diện → đọc thêm file UI kit đã resolve ở Bước 2.5
 
 ### Bước 4: Áp dụng
 
@@ -68,6 +86,8 @@ ls stacks/
 
 ## Thêm stack mới
 
-Tạo file `stacks/<stack-name>.md` với conventions. Cập nhật CLAUDE.md § Architecture. Skill tự load đúng file.
+- **Stack FE/BE:** tạo folder `stacks/<stack-name>/rules.md` với conventions
+- **UI kit:** tạo file `stacks/ui/ui-<kit-slug>.md` (dùng chung cho mọi FE stack)
+- Cập nhật CLAUDE.md § Architecture. Skill tự load đúng file
 
 <!-- skill-standard-exempt: lightweight router — verification is implicit: code follows loaded stack rules -->
