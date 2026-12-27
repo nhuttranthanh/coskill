@@ -62,6 +62,36 @@ Dòng đầu chat: `Level: simple` hoặc `Level: complex (lý do)`, theo Model 
 
 Plan là lúc bắt đầu commit, nên xét lại level thay vì chép level của brainstorm. Plan là **complex** khi có bước sẽ implement phần bảo mật (password, session, token, phân quyền), migration hoặc xóa dữ liệu thật, xử lý tiền hay dữ liệu người dùng thật, hoặc kiến trúc nhiều team cùng build. Brainstorm simple vẫn có thể thành plan complex, và ngược lại. Complex thì gọi advisor một lần trước khi chốt plan.
 
+## Bước 2.5: Infrastructure options
+
+Trước khi chọn hướng, xác định infrastructure cho dự án:
+
+1. **Đọc CLAUDE.md § Architecture** — tìm keyword "Docker", "Docker Compose", "container"
+1. **Check brainstorm** — brainstorm nguồn đã có task Docker setup chưa? Nếu có → dùng task đó làm cơ sở, không tạo thêm task trùng
+1. **Resolve:**
+
+| Tình huống | Hành động |
+| --- | --- |
+| Architecture nêu rõ Docker/Docker Compose | Ghi nhận: plan sẽ có task Docker setup ở Phase 1. Không cần hỏi |
+| Architecture không nêu Docker | Hỏi MỘT câu: "Dự án có dùng Docker Compose cho dev environment không?" Dừng chờ |
+| User chọn Có | Plan thêm task Docker Compose setup vào đầu Phase 1. Nếu brainstorm không nhắc Docker → lấy danh sách service từ Architecture (vd: backend, frontend, db, redis) để xác định cần bao nhiêu Dockerfile |
+| User chọn Không | Skip Docker. Ghi vào `## Assumptions`: "Không dùng Docker — user tự quản lý runtime. Nếu đổi ý thì thêm task Docker setup vào Phase 1" |
+
+1. **Khi Docker được chọn**, resolve repo structure:
+
+| Tín hiệu | Kết luận |
+| --- | --- |
+| CLAUDE.md nêu "monorepo" hoặc FE+BE cùng repo | **Monorepo** — compose + Dockerfile cùng repo |
+| CLAUDE.md nêu "multi-repo" hoặc FE, BE là repo riêng | **Multi-repo** — compose ở folder cha hoặc repo infra, mỗi repo có Dockerfile riêng |
+| Không rõ | Hỏi MỘT câu: "FE và BE cùng repo hay khác repo?" Dừng chờ |
+
+1. **Task Docker Compose** phải:
+   - Là task đầu tiên của Phase 1 (các task khác depends_on nó)
+   - Bao gồm: `docker-compose.yml`, Dockerfile cho mỗi service, `.env.example`, healthcheck
+   - **Monorepo:** 1 task duy nhất, tất cả file trong cùng repo
+   - **Multi-repo:** tách task theo workspace — T1.1 compose + `.env` (ở folder cha/infra repo), T1.2 Dockerfile BE (ở BE repo), T1.3 Dockerfile FE (ở FE repo). Mỗi spec ghi rõ "mở workspace X để làm task này"
+   - Nghiệm thu: `docker compose up` chạy tất cả services, `docker compose ps` hiển thị healthy
+
 ## Bước 3: Chọn hướng
 
 - **Mặc định** là Recommended Approach của brainstorm. User chỉ định scenario khác thì dùng scenario đó và ghi lại.
