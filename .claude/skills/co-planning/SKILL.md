@@ -13,6 +13,24 @@ Activate khi user đã có (hoặc nhắc tới) một brainstorm và muốn bi�
 
 **Skip** khi user vẫn đang so sánh hướng đi (hand off sang co-brainstorming), hoặc muốn implement ngay một việc cụ thể (làm trực tiếp).
 
+## Bước 0: Xác định output directory (làm TRƯỚC mọi thứ)
+
+```bash
+if [ -f .claude-plugin/plugin.json ]; then
+  # Đang trong repo coskill → root
+  COSKILL_BASE=""
+elif grep -q 'coskill-dir:' CLAUDE.md 2>/dev/null; then
+  COSKILL_BASE="$(grep -m1 'coskill-dir:' CLAUDE.md | sed 's/.*coskill-dir: *//' | tr -d '[:space:]')/"
+else
+  # Plugin workspace → KHÔNG BAO GIỜ dùng root
+  COSKILL_BASE=".coskill/"
+fi
+BRAINSTORM_DIR="${COSKILL_BASE}brainstorms"
+PLAN_DIR="${COSKILL_BASE}plans"
+```
+
+**KHÔNG BAO GIỜ tạo `brainstorms/` hoặc `plans/` ở root** khi đang chạy như plugin trong workspace khác.
+
 ## Bước 1: Chọn brainstorm (CLAUDE.md mục 8)
 
 Để chọn file, chỉ cần đọc YAML header (từ dòng `---` đầu đến `---` thứ hai); khi đã chọn, đọc cả file. Giá trị có thể có hoặc không có dấu ngoặc kép (`status: active` và `status: "active"` là như nhau).
@@ -22,19 +40,13 @@ Activate khi user đã có (hoặc nhắc tới) một brainstorm và muốn bi�
 | User nêu file (path, id, hoặc mô tả chỉ khớp title của đúng một file active) | Dùng file đó; nói rõ tên file ở dòng thứ hai của reply (gộp luôn dòng "dùng bản mới hơn" nếu có) để user sửa nếu nhầm |
 | Không nêu, hoặc mô tả khớp nhiều file | Liệt kê brainstorm `status: active`, hỏi chọn cái nào rồi **dừng chờ trả lời**. Không bao giờ tự chọn cái mới nhất |
 | File được chọn đã bị file khác `refines:` (thường là `superseded`) | Đi theo chuỗi tới file cuối (`grep -l 'refines: *"\?<id>' brainstorms/*.md`, lặp lại tới khi hết) và dùng file đó; nói một dòng "dùng bản mới hơn: …". Đọc các file trước trong chuỗi để lấy ràng buộc user đã nêu |
-| File đã `status: planned` | Tìm plan cũ (`grep -rl 'source: *"\?<id>' <plans-dir>/*/plan.md 2>/dev/null`, `<plans-dir>` theo § Output Directory). User yêu cầu làm lại hoặc sửa plan: viết plan mới với `refines: <id plan cũ>`, đổi plan cũ thành `status: superseded`. Không thì đưa path plan cũ và hỏi có muốn làm lại không |
+| File đã `status: planned` | Tìm plan cũ (`grep -rl 'source: *"\?<id>' "$PLAN_DIR"/*/plan.md 2>/dev/null`). User yêu cầu làm lại hoặc sửa plan: viết plan mới với `refines: <id plan cũ>`, đổi plan cũ thành `status: superseded`. Không thì đưa path plan cũ và hỏi có muốn làm lại không |
 | Không có brainstorm active nào | Nói vậy và gợi ý chạy co-brainstorming trước. Không viết plan khi không có nguồn |
 
-Lệnh liệt kê (mỗi dòng: id, title) — xác định brainstorms dir theo § Output Directory:
+Lệnh liệt kê (mỗi dòng: id, title) — dùng `$BRAINSTORM_DIR` từ Bước 0:
 
 ```bash
-# Xác định brainstorms dir: coskill-dir từ CLAUDE.md, hoặc .coskill, hoặc root (nếu trong repo coskill)
-BS_DIR=$(grep -m1 'coskill-dir:' CLAUDE.md 2>/dev/null | sed 's/.*coskill-dir: *//' | tr -d '[:space:]')
-if [ -n "$BS_DIR" ]; then BS_DIR="$BS_DIR/brainstorms"
-elif [ -f .claude-plugin/plugin.json ]; then BS_DIR="brainstorms"
-else BS_DIR=".coskill/brainstorms"
-fi
-for f in "$BS_DIR"/*_brainstorm.md; do
+for f in "$BRAINSTORM_DIR"/*_brainstorm.md; do
   [ -f "$f" ] || continue
   h=$(sed -n '2,/^---$/p' "$f")
   echo "$h" | grep -qE '^status: *"?active"?[[:space:]]*$' || continue
@@ -57,23 +69,12 @@ Plan là lúc bắt đầu commit, nên xét lại level thay vì chép level c�
 - **Câu hỏi chưa trả lời** trong brainstorm (vd "dùng một hay nhiều thiết bị"): không hỏi lại cả danh sách. Chọn giả định rẻ và dễ đảo ngược nhất mà Recommended gợi ý, ghi vào `## Assumptions` kèm "nếu sai thì đổi gì". Chỉ hỏi khi không viết được Phase 1 nếu thiếu câu trả lời, và tối đa MỘT câu.
 - **Không đoán** (như co-brainstorming): không bịa số liệu, phí, quy định. Độ lớn task ghi S/M/L thay vì số ngày. Điều cần xác minh ghi rõ ai/đâu xác minh.
 
-## Output Directory
-
-Skill cần xác định base directory cho output — không tạo file ở root workspace.
-
-**Thứ tự ưu tiên:**
-
-1. CLAUDE.md của workspace có dòng `coskill-dir: <path>` → dùng `<path>/plans/`
-2. Không có config → mặc định `.coskill/plans/`
-
-Tạo folder nếu chưa có. Khi chạy trong chính repo coskill (nhận biết: có `.claude-plugin/plugin.json`), dùng `plans/` ở root như trước.
-
 ## Bước 4: Viết plan
 
-Tạo folder `<output-dir>/YYYYMMDDHHMMSS_plan/` (timestamp từ `date +%Y%m%d%H%M%S`; `<output-dir>` theo § Output Directory). Viết bằng ngôn ngữ của brainstorm nguồn. Cấu trúc output:
+Tạo folder `$PLAN_DIR/YYYYMMDDHHMMSS_plan/` (timestamp từ `date +%Y%m%d%H%M%S`; `$PLAN_DIR` từ Bước 0 — `.coskill/plans/` khi plugin, `plans/` khi trong repo coskill). Viết bằng ngôn ngữ của brainstorm nguồn. Cấu trúc output:
 
 ```text
-<output-dir>/<timestamp>_plan/
+$PLAN_DIR/<timestamp>_plan/
   plan.md              ← tổng quan: goal, approach, phases, risks
   specs/
     T1.1_<slug>.md     ← spec chi tiết cho từng task
