@@ -127,6 +127,44 @@ public record ErrorResponse(String error, String message, int status) {}
 - **Integration test:** Testcontainers — PostgreSQL container thật, test repository + full flow.
 - Không mock database trong integration test.
 
+### Pagination
+
+- Controller trả `Page<T>` của Spring Data, Jackson serialize khớp shared contract (`content`, `page`, `size`, `totalElements`):
+
+```java
+@GetMapping("/api/products")
+public Page<ProductResponse> list(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size) {
+    return productService.list(PageRequest.of(page, size));
+}
+```
+
+- FE gửi `?page=0&size=20`, Spring trả `Page<T>` — không cần wrapper thủ công.
+
+### Mapper
+
+- **Viết tay**, không dùng MapStruct hay ModelMapper — project đủ nhỏ, record + static method rõ ràng hơn:
+
+```java
+public class ProductMapper {
+    public static ProductResponse toResponse(Product entity) {
+        return new ProductResponse(
+            entity.getId(), entity.getName(), entity.getCategoryCode(),
+            entity.getSkus().stream().map(SkuMapper::toResponse).toList(),
+            entity.getCreatedAt()
+        );
+    }
+
+    public static Product toEntity(CreateProductRequest dto) {
+        var product = new Product();
+        product.setName(dto.name());
+        product.setCategoryCode(dto.categoryCode());
+        return product;
+    }
+}
+```
+
 ### REST conventions
 
 - `GET /api/products` — list (paginated)
@@ -142,3 +180,7 @@ public record ErrorResponse(String error, String message, int status) {}
 - MyBatis — JPA đủ cho bài toán này
 - `spring-boot-starter-data-rest` — auto-expose quá nhiều, FDE cần kiểm soát API
 - Hibernate auto DDL ở production
+
+## Code mẫu
+
+Chưa có file tương tự trong `backend/src/` thì đọc đúng mục cần trong `patterns.md` (`grep -n '^## '` để tìm): patterns đang dùng, Domain Event, Specification, Builder, Factory, Decorator, Strategy, CQRS, Template Method.
