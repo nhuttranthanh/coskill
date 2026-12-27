@@ -1,6 +1,0 @@
-{
-  "skill_triggered": true,
-  "sections_used": ["Problem & Goal Summary", "Scenarios & Solutions", "Key Considerations", "Recommended Approach"],
-  "level": "simple",
-  "notes": "Skill triggered correctly for a workflow/process improvement brainstorm request. Used 4 sections from the full structure as the topic was substantial enough to warrant more than the minimum 2-3 sections for 'simple'. Generated 6 genuinely distinct scenarios covering different complexity levels: quick win (retrospective), process fix (task breakdown), flow optimization (WIP limits), clarity fix (Definition of Done), capacity planning (sprint velocity), and cultural shift. Response was in Vietnamese to match the user's language. Brainstorm saved to brainstorms/20261220224200_brainstorm.md with YAML header as required by the skill. Triage line 'Level: simple' placed first as required."
-}

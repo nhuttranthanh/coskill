@@ -1,7 +1,0 @@
-{
-  "skill_triggered": true,
-  "sections_used": ["Scenarios & Solutions", "Recommended Approach"],
-  "section_count": 2,
-  "level": "simple",
-  "notes": "Request is a classic tech-options brainstorm — simple by default per skill rules. Used the minimum 2 required sections: Scenarios & Solutions (5 genuinely different approaches covering no-code through native mobile) and Recommended Approach (branched by user's existing skill and target platform). A third section was not added because, while context is partially unclear (skill level, mobile vs web), the Recommended Approach already handles the branches rather than needing a separate Context section. Brainstorm saved to brainstorms/20261220225053_brainstorm.md."
-}

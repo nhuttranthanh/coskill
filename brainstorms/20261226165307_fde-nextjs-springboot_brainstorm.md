@@ -4,7 +4,7 @@ slug: fde-nextjs-springboot
 title: "FDE bán lẻ — Next.js + Spring Boot + Docker"
 request: "tech stack Next.js cho FE, Java Spring Boot cho BE, dùng Docker"
 level: simple
-status: active
+status: planned
 refines: "20261226145756"
 ---
 
