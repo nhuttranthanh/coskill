@@ -1,0 +1,22 @@
+{
+  "name": "coskill",
+  "owner": {
+    "name": "Nhut Tran"
+  },
+  "metadata": {
+    "description": "Co-working skills for FDE projects",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "coskill",
+      "description": "Brainstorming, coding conventions (Next.js + Spring Boot), and planning skills",
+      "source": "./",
+      "skills": [
+        "../skills/co-brainstorming",
+        "../skills/co-conventions",
+        "../skills/co-planning"
+      ]
+    }
+  ]
+}

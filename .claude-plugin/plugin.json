@@ -1,0 +1,11 @@
+{
+  "name": "coskill",
+  "description": "Co-working skills for FDE projects: brainstorming, coding conventions (Next.js + Spring Boot), and planning from brainstorm to actionable specs.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Nhut Tran",
+    "url": "https://github.com/nhuttranthanh"
+  },
+  "repository": "https://github.com/nhuttranthanh/coskill",
+  "license": "MIT"
+}

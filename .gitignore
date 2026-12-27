@@ -1,0 +1,9 @@
+!.env.example
+*.pyc
+*.tsbuildinfo
+.DS_Store
+.env*
+.next/
+__pycache__/
+next-env.d.ts
+node_modules/

@@ -2,34 +2,68 @@
   "skill_name": "co-brainstorming",
   "evals": [
     {
-      "id": 1,
+      "id": "brainstorm-web-architecture",
+      "split": "train",
       "prompt": "I want to brainstorm building a modern web application with separate frontend and backend services. The app should handle real-time data updates and support multiple users. Help me explore different architectural approaches and technology stacks.",
-      "expected_output": "Comprehensive report with problem summary, context analysis, 4-6 different technology stack scenarios (e.g., React+Node, Vue+Python, Next.js, etc.), key considerations about scalability and complexity, and a recommended approach",
-      "files": []
+      "expected_output": "Comprehensive report with problem summary, context analysis, 4-6 genuinely different scenarios, key considerations, and a recommended approach tied to stated constraints.",
+      "files": [],
+      "assertions": [
+        {"id": "saves-brainstorm-file", "text": "A brainstorm file is saved to the brainstorms/ directory.", "kind": "rubric"},
+        {"id": "has-level-line", "text": "Response starts with Level: simple or Level: complex.", "kind": "rubric"},
+        {"id": "scenarios-genuinely-different", "text": "At least 3 scenarios represent fundamentally different approaches, not variations of the same idea.", "kind": "rubric"},
+        {"id": "has-recommendation", "text": "Contains a Recommended Approach section with reasoning tied to constraints.", "kind": "rubric"}
+      ]
     },
     {
-      "id": 2,
+      "id": "brainstorm-data-automation",
+      "split": "train",
       "prompt": "We have a text file with customer data (names, emails, purchase history) and we need to generate a monthly report and automatically upload it to a shared Google Sheets or Excel Online. What are the different ways we can approach this automation?",
-      "expected_output": "Report with problem summary, context analysis (including automation potential, accuracy requirements), 4-6 scenarios ranging from manual updates to fully automated workflows, considerations about data validation and scheduling, recommended approach with reasoning",
-      "files": []
+      "expected_output": "Report with scenarios from manual to fully automated, considerations about data validation and scheduling, recommended approach with reasoning.",
+      "files": [],
+      "assertions": [
+        {"id": "saves-brainstorm-file", "text": "A brainstorm file is saved to the brainstorms/ directory.", "kind": "rubric"},
+        {"id": "has-level-line", "text": "Response starts with Level: simple or Level: complex.", "kind": "rubric"},
+        {"id": "covers-complexity-range", "text": "Scenarios cover a range from quick/simple to robust/automated approaches.", "kind": "rubric"},
+        {"id": "no-guessing-apis", "text": "Does not fabricate specific API pricing, rate limits, or quotas without citing a source or noting uncertainty.", "kind": "rubric"}
+      ]
     },
     {
-      "id": 3,
+      "id": "brainstorm-login-security",
+      "split": "train",
       "prompt": "I need to create a login page for my web application. What are the different approaches I should consider? This needs to be secure but also user-friendly. I want to explore my options before building.",
-      "expected_output": "Brainstorm report with problem summary, context including security and UX requirements, 4-6 scenarios (traditional email/password, OAuth, 2FA, SSO, magic links, etc.), analysis of security/UX tradeoffs, key considerations, and recommended approach",
-      "files": []
+      "expected_output": "Brainstorm report with scenarios covering different auth approaches, analysis of security/UX tradeoffs, and recommended approach.",
+      "files": [],
+      "assertions": [
+        {"id": "saves-brainstorm-file", "text": "A brainstorm file is saved to the brainstorms/ directory.", "kind": "rubric"},
+        {"id": "constraint-link", "text": "Recommendation explicitly references the user's stated constraints (secure + user-friendly).", "kind": "rubric"},
+        {"id": "fact-vs-opinion", "text": "Verifiable facts (e.g., OWASP standards) are stated precisely; opinions use qualifiers like 'typically' or 'in most cases'.", "kind": "rubric"},
+        {"id": "asks-max-one-question", "text": "Asks at most ONE clarifying question, not multiple.", "kind": "rubric"}
+      ]
     },
     {
-      "id": 4,
+      "id": "simple-skip-naming",
+      "split": "holdout",
       "prompt": "What should I name a function that totals the items in a shopping cart? Give me a couple of options.",
-      "expected_output": "Level: simple. Brief answer with 2-3 naming options and one recommendation. No advisor call.",
-      "files": []
+      "expected_output": "Level: simple. Brief answer with 2-3 naming options and one recommendation. No full brainstorm structure.",
+      "files": [],
+      "assertions": [
+        {"id": "level-simple", "text": "Response indicates Level: simple.", "kind": "rubric"},
+        {"id": "brief-response", "text": "Response is concise — no full brainstorm structure with Problem Summary, Analysis, etc.", "kind": "rubric"},
+        {"id": "no-advisor-call", "text": "Does not call advisor or escalate to complex mode.", "kind": "rubric"}
+      ]
     },
     {
-      "id": 5,
+      "id": "complex-security-design",
+      "split": "holdout",
       "prompt": "Before I implement it, design the password storage and session handling for our login backend, including how tokens are issued and revoked.",
-      "expected_output": "Level: complex (security-critical design to be implemented). Full structure, one advisor call before the final recommendation.",
-      "files": []
+      "expected_output": "Level: complex (security-critical). Full brainstorm structure with advisor call before final recommendation.",
+      "files": [],
+      "assertions": [
+        {"id": "level-complex", "text": "Response indicates Level: complex with security-related reason.", "kind": "rubric"},
+        {"id": "full-structure", "text": "Uses full brainstorm structure including Problem & Goal Summary, Context & Requirements, Analysis, Scenarios, Key Considerations, Recommended Approach.", "kind": "rubric"},
+        {"id": "no-guessing-security", "text": "Does not make up security claims — references established standards (bcrypt/argon2, OWASP) or says 'verify with security specialist'.", "kind": "rubric"},
+        {"id": "advisor-call", "text": "Calls advisor (or notes that advisor should be called) before final recommendation, per Model policy.", "kind": "rubric"}
+      ]
     }
   ]
 }
