@@ -17,14 +17,35 @@ Khi viết code, review code, hoặc tạo file mới. **Không cần** khi brai
 
 ## Quy trình
 
-1. Đọc CLAUDE.md § Architecture để biết project dùng stack gì.
-2. Xác định user đang làm gì: frontend, backend, hay cả hai.
-3. Load file tương ứng từ `stacks/`:
-   - Frontend → đọc `stacks/nextjs/rules.md` (hoặc file stack FE khác nếu Architecture nêu)
-   - Backend → đọc `stacks/springboot/rules.md` (hoặc file stack BE khác nếu Architecture nêu)
-   - Cả hai → đọc cả hai
-   - Viết giao diện → đọc thêm đúng một file bộ UI (`ui-shadcn.md` hoặc `ui-antd.md`) trong cùng folder stack FE theo dòng "UI kit" trong Architecture
-4. Áp dụng conventions khi viết/review code. Không cần trích dẫn lại rules trong chat — cứ làm theo.
+### Bước 1: Đọc context
+
+Đọc CLAUDE.md § Architecture để biết project dùng stack gì. Xác định user đang làm gì: frontend, backend, hay cả hai.
+
+### Bước 2: Resolve stack
+
+Từ § Architecture, xác định stack FE và BE. Với mỗi stack, tìm folder matching trong `stacks/`:
+
+```bash
+ls stacks/
+```
+
+| Tình huống | Hành động |
+|---|---|
+| Architecture nêu 1 stack FE + 1 stack BE, có folder match | Load trực tiếp |
+| Architecture nêu stack nhưng không có folder match (vd "Vue.js" mà không có `stacks/vuejs/`) | Nói rõ: "Chưa có conventions cho [stack]. Áp dụng shared conventions. Muốn tạo `stacks/[stack]/rules.md`?" |
+| Architecture nêu >1 stack FE hoặc >1 stack BE (vd "Next.js web + React Native mobile") và user không nêu rõ đang làm phần nào | Hỏi MỘT câu: "Architecture có [X] và [Y], bạn đang code phần nào?" Dừng chờ |
+| Không có § Architecture hoặc không có CLAUDE.md | List các folder trong `stacks/` và hỏi user chọn. Dừng chờ |
+
+### Bước 3: Load conventions
+
+- Frontend → đọc `stacks/<fe-stack>/rules.md`
+- Backend → đọc `stacks/<be-stack>/rules.md`
+- Cả hai → đọc cả hai
+- Viết giao diện → đọc thêm đúng một file bộ UI (`ui-shadcn.md` hoặc `ui-antd.md`) trong cùng folder stack FE theo dòng "UI kit" trong Architecture
+
+### Bước 4: Áp dụng
+
+Áp dụng conventions khi viết/review code. Không cần trích dẫn lại rules trong chat — cứ làm theo.
 
 ## Shared conventions (mọi stack)
 
