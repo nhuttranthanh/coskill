@@ -96,7 +96,7 @@ frontend/src/
 ### Components
 
 - **Server Components by default.** Chỉ thêm `"use client"` khi cần interactivity (onClick, useState, useEffect).
-  - Admin liệt kê data → Server Component
+  - Admin liệt kê data công khai → Server Component; data cần đăng nhập → Client Component (token chỉ có ở client, xem mục Auth token)
   - POS cần tương tác nhanh → Client Component
 - 1 component = 1 file. Không gom nhiều exported components trong 1 file.
 - Không nested component definition (function trong function) — tách ra ngoài hoặc file riêng.
@@ -105,7 +105,7 @@ frontend/src/
 
 ### Data fetching
 
-- Server Components: `fetch` trực tiếp gọi Spring Boot API (server-to-server, không CORS).
+- Server Components: `fetch` trực tiếp gọi Spring Boot API (server-to-server, không CORS), chỉ cho endpoint không cần đăng nhập.
 - Client Components: SWR hoặc React Query cho cache + revalidation.
 - Mọi endpoint đều trỏ về Spring Boot — không có internal Next.js API.
 
@@ -136,6 +136,14 @@ frontend/src/
 - Sanitize user input trước khi render (chống XSS).
 - Không để secret/token trong code — chỉ dùng env variables.
 - `NEXT_PUBLIC_` chỉ cho giá trị an toàn (API URL), không cho secret.
+
+### Auth token
+
+- Xác thực bằng JWT qua header `Authorization: Bearer <token>`, khớp CLAUDE.md § Architecture (Spring Security + JWT).
+- Gắn header một chỗ duy nhất: request interceptor của `lib/api/client.ts`. Không tự thêm header ở từng API function.
+- Access token giữ trong bộ nhớ (Zustand store, không persist). Không lưu `localStorage` hay `sessionStorage` (XSS đọc được).
+- Response 401 → xóa token trong store và chuyển về `/login`.
+- Chưa chốt: cách khôi phục phiên sau khi tải lại trang (refresh token lưu ở đâu). Quyết định riêng khi làm task đăng nhập, không tự chọn trong code.
 
 ### Patterns
 
@@ -431,6 +439,6 @@ export async function getProduct(id: number): Promise<Product> {
 - Redux (quá nặng cho project này)
 - CSS Modules (Tailwind đủ)
 - Pages Router (chỉ App Router)
-- `localStorage` cho auth token (XSS risk) — dùng httpOnly cookie
+- `localStorage` / `sessionStorage` cho auth token (XSS risk) — dùng Bearer header với token trong bộ nhớ (xem Auth token)
 - API Routes / Route Handlers (`app/api/`) — BE là Spring Boot, Next.js chỉ làm UI
 - Server Actions cho mutations — gọi Spring Boot API trực tiếp thay vì proxy qua Next.js
