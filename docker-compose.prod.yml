@@ -1,0 +1,10 @@
+# Prod. Mới có frontend; thêm backend, postgres, redis khi dựng các service đó.
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
