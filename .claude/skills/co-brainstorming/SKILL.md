@@ -46,6 +46,41 @@ Mỗi recommendation phải truy ngược được về constraint đã nêu. N�
 
 Đọc project context (CLAUDE.md, files hiện có, conversation gần đây). Không hỏi những gì project đã trả lời.
 
+**Xác định output directory** (làm ngay ở bước này, TRƯỚC khi brainstorm):
+
+```bash
+if [ -f .claude-plugin/plugin.json ]; then
+  # Đang trong repo coskill → root
+  BRAINSTORM_DIR="brainstorms"
+elif grep -q 'coskill-dir:' CLAUDE.md 2>/dev/null; then
+  BRAINSTORM_DIR="$(grep -m1 'coskill-dir:' CLAUDE.md | sed 's/.*coskill-dir: *//' | tr -d '[:space:]')/brainstorms"
+else
+  # Plugin workspace → KHÔNG BAO GIỜ dùng root
+  BRAINSTORM_DIR=".coskill/brainstorms"
+fi
+mkdir -p "$BRAINSTORM_DIR"
+```
+
+**KHÔNG BAO GIỜ tạo `brainstorms/` ở root** khi đang chạy như plugin trong workspace khác.
+
+### Bước 0.5: Validate Minimum Context
+
+Kiểm tra 3 trường — ưu tiên lấy từ CLAUDE.md và conversation trước, chỉ hỏi khi thật sự thiếu:
+
+- **Goal**: user muốn giải quyết/khám phá gì? (từ request của user)
+- **Constraints**: có ít nhất 1 ràng buộc kỹ thuật hoặc dự án? Nếu CLAUDE.md đã có tech stack, architecture, hoặc conventions → field này **đã pass**, không hỏi lại
+- **Context**: project đang ở phase nào? Nếu CLAUDE.md có § Architecture hoặc có code trong repo → field này **đã pass**
+
+**Quy tắc quan trọng:** câu hỏi business scope (bao nhiêu cửa hàng, có bán online không, bao nhiêu user, mô hình giá) KHÔNG phải validation — đó là nội dung brainstorm, thuộc Bước 2-4. Bước 0.5 chỉ kiểm tra đủ context **kỹ thuật** để brainstorm có hướng.
+
+| Tình huống | Hành động |
+|---|---|
+| Đủ cả 3 (kể cả lấy từ CLAUDE.md) | Tiếp Bước 1 |
+| Thiếu 1-2 trường và CLAUDE.md không có | Hỏi MỘT câu gộp các trường thiếu. Dừng chờ trả lời |
+| Thiếu cả 3, không có CLAUDE.md | Hỏi: "Để brainstorm cụ thể, cho tôi biết: (1) goal — muốn giải quyết gì, (2) constraints — giới hạn kỹ thuật gì (stack, architecture), (3) context — project đang ở đâu (mới/đang build/refactor)". Dừng chờ |
+
+Câu hỏi validation này KHÔNG tính vào quota "MỘT câu hỏi" ở Recommended — đây là đầu vào, không phải phân tích.
+
 ### Bước 1: Phân loại
 
 Dòng đầu tiên: `Level: simple` hoặc `Level: complex (lý do)`.
@@ -156,4 +191,4 @@ Khi scenario liên quan đến kỹ thuật, bổ sung code snippet minh họa c
 
 ## Output Format
 
-Reply trong chat, và save phân tích đầy đủ vào `brainstorms/YYYYMMDDHHMMSS_<slug>_brainstorm.md` (timestamp từ `date +%Y%m%d%H%M%S`; tạo folder nếu chưa có). `<slug>` được suggest tự động từ title/request — lowercase, dùng dấu gạch ngang, bỏ dấu tiếng Việt, tối đa 4 từ (ví dụ: `auth-strategy`, `csv-dashboard`, `payment-vnpay-momo`). Nêu slug trong chat reply để user confirm hoặc đổi trước khi save. File bắt đầu bằng YAML header: `id` (timestamp), `slug`, `title`, `request`, `level`, `status: active`, và `refines: <id>` nếu tiếp nối brainstorm trước (đánh brainstorm trước thành `status: superseded`). Chat reply bắt đầu bằng dòng `Level:` — YAML header chỉ nằm trong brainstorm file, không bao giờ nằm trong chat reply. Không tạo file khác trừ khi user yêu cầu.
+Reply trong chat, và save phân tích đầy đủ vào `$BRAINSTORM_DIR/YYYYMMDDHHMMSS_<slug>_brainstorm.md` (timestamp từ `date +%Y%m%d%H%M%S`; `$BRAINSTORM_DIR` đã xác định ở Bước 0 — `.coskill/brainstorms/` khi chạy như plugin, `brainstorms/` khi trong repo coskill). `<slug>` được suggest tự động từ title/request — lowercase, dùng dấu gạch ngang, bỏ dấu tiếng Việt, tối đa 4 từ (ví dụ: `auth-strategy`, `csv-dashboard`, `payment-vnpay-momo`). Nêu slug trong chat reply để user confirm hoặc đổi trước khi save. File bắt đầu bằng YAML header: `id` (timestamp), `slug`, `title`, `request`, `level`, `status: active`, và `refines: <id>` nếu tiếp nối brainstorm trước (đánh brainstorm trước thành `status: superseded`). Chat reply bắt đầu bằng dòng `Level:` — YAML header chỉ nằm trong brainstorm file, không bao giờ nằm trong chat reply. Không tạo file khác trừ khi user yêu cầu.
