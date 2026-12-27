@@ -30,11 +30,16 @@ Cost notes: each advisor call re-reads the whole transcript uncached at Opus rat
 
 ## Commands
 
-<!-- Add build, test, lint commands here as they are established -->
+Frontend (run in `frontend/`; copy `.env.example` to `.env.local` first):
+
+- `npm run dev` / `npm run build` / `npm run lint` / `npm run typecheck`
+
+Docker (from repo root): `docker compose up --build` (dev, hot reload); `docker compose -f docker-compose.prod.yml up --build` (prod, needs `NEXT_PUBLIC_API_URL`).
 
 ## Architecture
 
-- Frontend: Next.js 14+ (App Router, TypeScript strict)
+- Frontend: Next.js 16+ (App Router, TypeScript strict)
+- UI kit: Tailwind + shadcn/ui (dự án tùy biến nhiều). Dự án cần nhanh thì dùng Ant Design. Mỗi dự án một bộ
 - Backend: Java 21, Spring Boot 3.2+, Maven, Spring Data JPA
 - Database: PostgreSQL 16, Redis 7 (cache/session)
 - Infra: Docker Compose (dev + prod), Flyway migrations

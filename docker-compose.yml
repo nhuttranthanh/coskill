@@ -1,0 +1,15 @@
+# Dev, có hot reload. Mới có frontend; thêm backend, postgres, redis khi dựng các service đó.
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      # Giữ node_modules và .next của container, không dùng bản trên máy.
+      - /app/node_modules
+      - /app/.next
