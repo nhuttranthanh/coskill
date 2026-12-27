@@ -39,6 +39,7 @@ Docker (from repo root): `docker compose up --build` (dev, hot reload); `docker 
 ## Architecture
 
 - Frontend: Next.js 16+ (App Router, TypeScript strict)
+- UI kit: Tailwind + shadcn/ui (dự án tùy biến nhiều). Dự án cần nhanh thì dùng Ant Design. Mỗi dự án một bộ
 - Backend: Java 21, Spring Boot 3.2+, Maven, Spring Data JPA
 - Database: PostgreSQL 16, Redis 7 (cache/session)
 - Infra: Docker Compose (dev + prod), Flyway migrations

@@ -1,6 +1,8 @@
 # Next.js Conventions
 
-Stack: Next.js 16 (App Router, TypeScript strict), React 19, Tailwind 4 + shadcn/ui, React Query, Zustand, Axios, React Hook Form + Zod. Next.js chỉ làm UI và gọi Spring Boot; business logic nằm ở backend.
+Stack: Next.js 16 (App Router, TypeScript strict), React 19, Tailwind 4, React Query, Zustand, Axios. Next.js chỉ làm UI và gọi Spring Boot; business logic nằm ở backend.
+
+**Bộ UI:** xem dòng "UI kit" trong CLAUDE.md § Architecture, rồi chỉ đọc một file khi viết giao diện: `ui-shadcn.md` hoặc `ui-antd.md`. Chưa ghi thì hỏi user.
 
 Code có sẵn trong `frontend/src/` là mẫu: đọc file cùng loại gần nhất rồi viết theo.
 
@@ -24,8 +26,8 @@ Endpoint dự kiến: `/api/products` (`/{id}/skus`), `/api/orders`, `/api/inven
 - **Component:** Server Component mặc định; `"use client"` khi cần tương tác hoặc data cần đăng nhập (token chỉ có ở client). Mỗi file một component export, props có interface export riêng. Link nội bộ dùng `next/link`.
 - **Data:** Client Component đọc và ghi qua React Query, gọi hàm trong `lib/api/`. Server Component chỉ `fetch` endpoint công khai. List trả `PageResponse<T>`, đọc `data.content`; API đếm trang từ 0.
 - **Lỗi:** mutation lỗi đã có toast chung trong `Providers.tsx`, không tự thêm. Query lỗi thì màn hình tự hiển thị. Mỗi route segment có `error.tsx`.
-- **Form:** React Hook Form + Zod; backend vẫn validate lại.
-- **Style:** Tailwind, class có điều kiện dùng `cn()`; ưu tiên component shadcn/ui.
+- **Form, bảng, component:** theo file bộ UI; backend vẫn validate lại.
+- **Style:** Tailwind, class có điều kiện dùng `cn()`.
 - **State:** filter, sort, page để trên URL; Zustand chỉ cho state dùng chung nhiều màn hình; ô tìm kiếm debounce 300ms.
 - **Auth token:** chỉ nằm trong `useAuthStore` (bộ nhớ), không ghi `localStorage`/`sessionStorage` vì XSS đọc được. Header Bearer và xử lý 401 đã có trong `lib/api/client.ts`, không làm lại ở nơi khác. Refresh token chưa chốt: hỏi user, không tự chọn.
 - **Env:** `NEXT_PUBLIC_*` lộ ra trình duyệt, không chứa secret.

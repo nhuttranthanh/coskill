@@ -23,6 +23,7 @@ Khi viết code, review code, hoặc tạo file mới. **Không cần** khi brai
    - Frontend → đọc `stacks/nextjs.md` (hoặc file stack FE khác nếu Architecture nêu)
    - Backend → đọc `stacks/springboot.md` (hoặc file stack BE khác nếu Architecture nêu)
    - Cả hai → đọc cả hai
+   - Viết giao diện → đọc thêm đúng một file bộ UI (`ui-shadcn.md` hoặc `ui-antd.md`) theo dòng "UI kit" trong Architecture
 4. Áp dụng conventions khi viết/review code. Không cần trích dẫn lại rules trong chat — cứ làm theo.
 
 ## Shared conventions (mọi stack)
