@@ -13,9 +13,9 @@
       "description": "Brainstorming, coding conventions (Next.js + Spring Boot), and planning skills",
       "source": "./",
       "skills": [
-        "../skills/co-brainstorming",
-        "../skills/co-conventions",
-        "../skills/co-planning"
+        "./.claude/skills/co-brainstorming",
+        "./.claude/skills/co-conventions",
+        "./.claude/skills/co-planning"
       ]
     }
   ]
