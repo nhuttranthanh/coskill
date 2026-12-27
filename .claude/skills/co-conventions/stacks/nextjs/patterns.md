@@ -1,6 +1,6 @@
 # Next.js Patterns — code mẫu
 
-Chỉ đọc mục cần dùng. Rule chung nằm ở `nextjs.md`.
+Chỉ đọc mục cần dùng. Rule chung nằm ở `rules.md`.
 
 ## 1. Composition — ghép component nhỏ thành UI lớn
 

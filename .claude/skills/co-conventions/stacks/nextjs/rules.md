@@ -38,4 +38,4 @@ Endpoint dự kiến: `/api/products` (`/{id}/skus`), `/api/orders`, `/api/inven
 
 ## Code mẫu
 
-Chưa có file tương tự trong `frontend/src/` thì đọc đúng mục cần trong `nextjs-patterns.md` (`grep -n '^## '` để tìm): Composition, Container/Presentational, Hook Composition, Debounce, URL as State, pattern bổ sung khi cần.
+Chưa có file tương tự trong `frontend/src/` thì đọc đúng mục cần trong `patterns.md` (`grep -n '^## '` để tìm): Composition, Container/Presentational, Hook Composition, Debounce, URL as State, pattern bổ sung khi cần.
