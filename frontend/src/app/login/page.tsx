@@ -1,7 +1,7 @@
 export default function LoginPage() {
   return (
-    <main>
-      <h1>Đăng nhập</h1>
+    <main className="flex min-h-screen items-center justify-center">
+      <h1 className="text-2xl font-semibold">Đăng nhập</h1>
     </main>
   );
 }

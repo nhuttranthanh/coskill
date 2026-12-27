@@ -2,10 +2,10 @@
 
 ## Stack
 
-- Next.js 14+ (App Router, TypeScript strict)
-- Tailwind CSS + shadcn/ui
+- Next.js 16+ (App Router, TypeScript strict), React 19, Node 24 LTS
+- Tailwind CSS 4 + shadcn/ui
 - React Hook Form + Zod (forms + validation)
-- SWR hoặc React Query (client-side data fetching)
+- React Query (client-side data fetching)
 - Zustand (client state, chỉ khi cần)
 - Axios (API client)
 
@@ -14,11 +14,12 @@
 ```text
 frontend/src/
 ├── app/                     # App Router
-│   ├── (pos)/               # Route group: POS
-│   ├── (admin)/             # Route group: Admin
+│   ├── (pos)/pos/           # Route group POS → URL /pos
+│   ├── (admin)/admin/       # Route group Admin → URL /admin
 │   ├── login/page.tsx
 │   └── layout.tsx
 ├── components/
+│   ├── Providers.tsx        # React Query provider + toast lỗi mutation
 │   ├── ui/                  # Reusable: Button, Input, Table, Modal
 │   └── features/            # Domain: ProductCard, OrderSummary
 ├── lib/
@@ -46,7 +47,7 @@ frontend/src/
 | API file | camelCase, theo domain | `products.ts`, `orders.ts` |
 | Type file (shared) | camelCase | `types.ts` (gom types chung của folder) |
 | Type file (domain) | PascalCase + `.types` | `Product.types.ts` (types riêng 1 domain) |
-| Route folders | kebab-case | `app/(admin)/products/` |
+| Route folders | kebab-case | `app/(admin)/admin/products/` |
 | Route files | đúng tên Next.js quy định | `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx` |
 | Folders trong lib/ | kebab-case | `lib/api/`, `lib/hooks/`, `lib/utils/` |
 
@@ -106,13 +107,13 @@ frontend/src/
 ### Data fetching
 
 - Server Components: `fetch` trực tiếp gọi Spring Boot API (server-to-server, không CORS), chỉ cho endpoint không cần đăng nhập.
-- Client Components: SWR hoặc React Query cho cache + revalidation.
+- Client Components: React Query cho cache + revalidation.
 - Mọi endpoint đều trỏ về Spring Boot — không có internal Next.js API.
 
 ### Styling
 
 - Tailwind CSS — không viết CSS files riêng.
-- Component cần conditional classes → `clsx`.
+- Component cần conditional classes → `cn()` ở `lib/utils/cn.ts` (`clsx` + `tailwind-merge`).
 - UI primitives: shadcn/ui (copy vào project, không phải npm dependency).
 
 ### Forms
@@ -142,7 +143,7 @@ frontend/src/
 - Xác thực bằng JWT qua header `Authorization: Bearer <token>`, khớp CLAUDE.md § Architecture (Spring Security + JWT).
 - Gắn header một chỗ duy nhất: request interceptor của `lib/api/client.ts`. Không tự thêm header ở từng API function.
 - Access token giữ trong bộ nhớ (Zustand store, không persist). Không lưu `localStorage` hay `sessionStorage` (XSS đọc được).
-- Response 401 → xóa token trong store và chuyển về `/login`.
+- Response 401 → xóa token trong store và chuyển về `/login`. Trừ 401 của API login (sai mật khẩu): form tự hiển thị lỗi.
 - Chưa chốt: cách khôi phục phiên sau khi tải lại trang (refresh token lưu ở đâu). Quyết định riêng khi làm task đăng nhập, không tự chọn trong code.
 
 ### Patterns
@@ -213,7 +214,7 @@ function ProductListView({ products, search, onSearchChange }: ProductListViewPr
 
 **Tránh:**
 
-- Presentational component gọi hooks fetch data (`useSWR`, `useQuery`) — nó phải chỉ nhận props.
+- Presentational component gọi hooks fetch data (`useQuery`) — nó phải chỉ nhận props.
 - Container trả JSX phức tạp — container chỉ wiring logic rồi delegate render cho presentational.
 - Tạo container cho mọi component — chỉ tách khi component có logic data fetching hoặc state phức tạp.
 
@@ -228,10 +229,11 @@ function useProductForm(productId?: number) {
   });
 
   // Load data khi edit
-  const { data: product } = useSWR(
-    productId ? API_ROUTES.products.detail(productId) : null,
-    fetcher
-  );
+  const { data: product } = useQuery({
+    queryKey: ["products", productId],
+    queryFn: () => getProduct(productId!),
+    enabled: !!productId,
+  });
 
   useEffect(() => {
     if (product) form.reset(product);
@@ -287,15 +289,16 @@ function ProductSearch() {
   const debouncedQuery = useDebounce(query, 300);
 
   // Chỉ gọi API khi debouncedQuery thay đổi (sau 300ms ngừng gõ)
-  const { data: products } = useSWR(
-    debouncedQuery ? `${API_ROUTES.products.list}?q=${debouncedQuery}` : null,
-    fetcher
-  );
+  const { data: products } = useQuery({
+    queryKey: ["products", { q: debouncedQuery }],
+    queryFn: () => getProducts({ q: debouncedQuery }),
+    enabled: !!debouncedQuery,
+  });
 
   return (
     <div>
       <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} />
-      <ProductTable data={products ?? []} />
+      <ProductTable data={products?.content ?? []} />
     </div>
   );
 }
@@ -341,16 +344,17 @@ function useUrlFilters() {
 // URL: /products?category=food&page=2&sort=price
 function ProductListPage() {
   const { filters, setFilters } = useUrlFilters();
-  const { data } = useSWR(
-    `${API_ROUTES.products.list}?${new URLSearchParams(filters as any)}`,
-    fetcher
-  );
+  const { data } = useQuery({
+    queryKey: ["products", filters],
+    // URL đếm trang từ 1, API đếm từ 0
+    queryFn: () => getProducts({ ...filters, page: filters.page - 1 }),
+  });
 
   return (
     <div>
       <CategoryFilter value={filters.category} onChange={(v) => setFilters({ category: v })} />
       <SortSelect value={filters.sort} onChange={(v) => setFilters({ sort: v })} />
-      <ProductTable data={data?.items ?? []} />
+      <ProductTable data={data?.content ?? []} />
       <Pagination page={filters.page} onChange={(p) => setFilters({ page: p })} />
     </div>
   );
@@ -386,7 +390,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = getToken();
+  const token = useAuthStore.getState().token;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -423,13 +427,13 @@ export const API_ROUTES = {
 // lib/api/products.ts — import từ routes, không hardcode URL
 import { API_ROUTES } from "./routes";
 
-export async function getProducts(params?: ProductFilter): Promise<Product[]> {
-  const { data } = await api.get(API_ROUTES.products.list, { params });
+export async function getProducts(params?: ProductFilter): Promise<ProductListResponse> {
+  const { data } = await api.get<ProductListResponse>(API_ROUTES.products.list, { params });
   return data;
 }
 
-export async function getProduct(id: number): Promise<Product> {
-  const { data } = await api.get(API_ROUTES.products.detail(id));
+export async function getProduct(id: number): Promise<ProductResponse> {
+  const { data } = await api.get<ProductResponse>(API_ROUTES.products.detail(id));
   return data;
 }
 ```
