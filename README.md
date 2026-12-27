@@ -11,7 +11,11 @@ Claude Code plugin providing co-working skills for FDE (Forward Deployed Enginee
 ## Install
 
 ```bash
-claude plugin install nhuttranthanh/coskill
+# Add marketplace (first time only)
+claude plugin marketplace add nhuttranthanh/coskill
+
+# Install plugin
+claude plugin install coskill
 ```
 
 ## Usage

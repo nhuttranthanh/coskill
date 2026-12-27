@@ -21,6 +21,16 @@ Default model is Sonnet and the advisor is Opus (`.claude/settings.json`). The u
 
 Cost notes: each advisor call re-reads the whole transcript uncached at Opus rates, so keep sessions short and calls few. `/advisor off` disables it for quick tasks. Keep this file and skill descriptions short; they load every session.
 
+## Plugin output directory
+
+Khi coskill được dùng như plugin ở workspace khác, skill output (brainstorms, plans) mặc định vào `.coskill/`. Workspace có thể config đường dẫn khác bằng cách thêm vào CLAUDE.md:
+
+```markdown
+coskill-dir: docs/decisions
+```
+
+→ Output sẽ vào `docs/decisions/brainstorms/` và `docs/decisions/plans/`. Trong repo coskill, output vẫn ở root (`brainstorms/`, `plans/`).
+
 ## Git workflow
 
 - `main` is the release branch. Only `dev` may be merged into `main`.
