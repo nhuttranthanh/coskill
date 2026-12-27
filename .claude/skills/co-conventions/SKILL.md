@@ -1,10 +1,10 @@
 ---
 name: co-conventions
-description: "Coding conventions cho project. Load đúng stack rules (Next.js, Spring Boot, v.v.) từ CLAUDE.md § Architecture. Dùng khi viết code, review code, tạo file mới. Triggers: conventions, coding rules, review code, style guide."
+description: "Coding conventions cho project. Load đúng stack rules (Next.js, Spring Boot, Docker, v.v.) từ CLAUDE.md § Architecture. Dùng khi viết code, review code, tạo file mới. Triggers: conventions, coding rules, review code, style guide, docker conventions."
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   category: coding
-  tags: [conventions, nextjs, springboot, coding-rules]
+  tags: [conventions, nextjs, springboot, docker, coding-rules]
 ---
 
 # Conventions
@@ -54,12 +54,31 @@ Khi task liên quan đến giao diện (viết UI, review component, tạo page)
 
 UI kit files nằm trong `stacks/ui/` (dùng chung cho mọi FE stack), không gắn vào folder stack FE cụ thể.
 
+### Bước 2.7: Resolve Docker
+
+Khi task liên quan đến Docker (viết Dockerfile, docker-compose, `.dockerignore`, container config):
+
+1. **CLAUDE.md § Architecture nêu "Docker"** → load `stacks/docker/rules.md`
+2. **Không nêu Docker nhưng user đang viết Dockerfile/compose/`.dockerignore`** → load `stacks/docker/rules.md`, rồi gợi ý: "Architecture chưa có Docker — nên thêm vào CLAUDE.md § Architecture?"
+3. **Không có file `stacks/docker/rules.md`** → dùng shared Docker conventions trong SKILL.md
+
+**Sau khi load Docker rules, resolve repo structure:**
+
+| Tín hiệu | Kết luận |
+| --- | --- |
+| CLAUDE.md nêu "monorepo" hoặc cả FE+BE trong cùng repo | **Monorepo** — dùng section "Monorepo" trong Docker rules |
+| CLAUDE.md nêu "multi-repo" hoặc FE, BE là repo riêng | **Multi-repo** — dùng section "Multi-repo" trong Docker rules |
+| Không rõ | Hỏi MỘT câu: "FE và BE cùng repo hay khác repo?" Dừng chờ |
+
+Conventions thay đổi theo repo structure — phải resolve TRƯỚC khi viết Dockerfile/compose.
+
 ### Bước 3: Load conventions
 
 - Frontend → đọc `stacks/<fe-stack>/rules.md`
 - Backend → đọc `stacks/<be-stack>/rules.md`
 - Cả hai → đọc cả hai
 - Viết giao diện → đọc thêm file UI kit đã resolve ở Bước 2.5
+- Viết Docker → đọc thêm `stacks/docker/rules.md` đã resolve ở Bước 2.7
 
 ### Bước 4: Áp dụng
 
@@ -88,6 +107,7 @@ UI kit files nằm trong `stacks/ui/` (dùng chung cho mọi FE stack), không g
 
 - **Stack FE/BE:** tạo folder `stacks/<stack-name>/rules.md` với conventions
 - **UI kit:** tạo file `stacks/ui/ui-<kit-slug>.md` (dùng chung cho mọi FE stack)
+- **Docker:** sửa `stacks/docker/rules.md` — dùng chung cho mọi project có Docker
 - Cập nhật CLAUDE.md § Architecture. Skill tự load đúng file
 
 <!-- skill-standard-exempt: lightweight router — verification is implicit: code follows loaded stack rules -->
