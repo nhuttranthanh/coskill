@@ -56,10 +56,13 @@ services:
 
 ## Dockerfile
 
-- Multi-stage build: `builder` stage compile, `runtime` stage chỉ copy artifact
+- Dòng đầu tiên luôn là `# syntax=docker/dockerfile:1` — bật BuildKit features (heredoc COPY, mount cache)
+- Multi-stage build: `builder` stage compile, `runtime` stage chỉ copy artifact. Kể cả placeholder Dockerfile cũng dùng multi-stage nếu cần compile (vd Java: JDK build → JRE runtime)
 - Base image cụ thể tag, không dùng `latest`
+- Phân biệt build image vs runtime image: JDK có `javac` nhưng nặng, JRE nhẹ hơn chỉ chạy. Không compile trên runtime image
 - Layer caching: copy dependency file trước (pom.xml, package.json, go.mod, requirements.txt...), install dependencies, rồi mới copy source
 - Non-root user: tạo group + user riêng → `USER app`
+- Healthcheck dependency: nếu compose healthcheck dùng `curl`, runtime stage phải install `curl` (JRE, alpine mặc định không có)
 - `.dockerignore` cho mỗi service: loại build output, dependency cache, `.git/`
 
 ### Base image theo stack (ví dụ — thay bằng stack thật của project)
@@ -77,6 +80,7 @@ Nếu stack không có trong bảng, chọn official image + specific version ta
 
 - Mỗi service có healthcheck trong compose
 - Interval: `10s`, timeout: `5s`, retries: `3`
+- Healthcheck URL phải khớp endpoint thực tế của app. Khi task thay đổi endpoint (vd placeholder → Spring Boot), cập nhật healthcheck trong compose cùng lúc
 
 ### Healthcheck theo service (ví dụ)
 

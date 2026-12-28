@@ -55,4 +55,4 @@ Docker (from repo root): `docker compose up --build` (dev, hot reload); `docker 
 - Infra: Docker Compose (dev + prod), Flyway migrations
 - Auth: Spring Security + JWT
 - Modular monolith: mỗi module (product, inventory, order, customer, report) là 1 package độc lập, giao tiếp qua interface
-- Coding rules chi tiết: gọi `/co-conventions` khi viết/review code
+- Coding rules chi tiết: gọi `/co-implement` khi implement task từ plan spec

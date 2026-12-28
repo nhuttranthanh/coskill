@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "runtime": {
+    "name": "claude-code",
+    "version": "coskill-eval",
+    "settings": {
+      "effective_model": "claude-sonnet-5-5"
+    }
+  },
+  "scope": "project",
+  "provenance": {
+    "kind": "source-derived-composition",
+    "source": ".claude/skills/*/SKILL.md",
+    "complete": false
+  },
+  "skills": [
+    {
+      "id": "project:co-brainstorming",
+      "description": "Run a structured brainstorm — explore multiple approaches with trade-offs, then recommend the best fit — instead of jumping to the first solution. Use when the user wants to compare options, think through a decision, or design before building. Triggers: brainstorm, compare, ideate, trade-offs, \"what are the ways to\", \"how should I approach\", \"so sánh\", \"có những cách nào\", \"giúp tôi think through\". Skip when the request is to implement, fix, build, or add something specific.",
+      "path": ".claude/skills/co-brainstorming/SKILL.md"
+    },
+    {
+      "id": "project:co-planning",
+      "description": "Turn a saved brainstorm from brainstorms/ into a step-by-step plan saved in plans/, following CLAUDE.md item 8. Use when the user wants to plan, break down, or turn a brainstorm or chosen approach into tasks or phases. Triggers: plan, make a plan, roadmap, \"lập kế hoạch\", \"lên kế hoạch\", \"chia task\", \"từ brainstorm này\". Skip when the user is still comparing options (use co-brainstorming) or asks to implement something directly.",
+      "path": ".claude/skills/co-planning/SKILL.md"
+    },
+    {
+      "id": "project:co-implement",
+      "description": "Implement task từ plan spec (T*.md). Load đúng stack conventions (Next.js, Spring Boot, Docker, UI kit) từ CLAUDE.md § Architecture rồi code theo spec. Triggers: implement, code task, làm task, T1.1, \"implement spec\", \"code theo plan\". Skip khi chưa có plan (dùng co-planning) hoặc đang so sánh hướng (dùng co-brainstorming).",
+      "path": ".claude/skills/co-implement/SKILL.md"
+    },
+    {
+      "id": "project:ak-skill-creator",
+      "description": "Create, update, audit, validate and package agent skills and their SKILL.md resources, or diagnose skill routing; not for implementing CLI or MCP servers.",
+      "path": ".claude/skills/skill-creator/SKILL.md"
+    }
+  ]
+}

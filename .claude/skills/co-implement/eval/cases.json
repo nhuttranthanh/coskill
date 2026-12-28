@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "holdout_id": "coskill-v1",
+  "cases": [
+    {
+      "id": "impl-pos-01",
+      "split": "train",
+      "prompt": "implement task T1.1",
+      "expected": "project:co-implement",
+      "class": "positive"
+    },
+    {
+      "id": "impl-pos-02",
+      "split": "train",
+      "prompt": "code task T2.3 Docker setup",
+      "expected": "project:co-implement",
+      "class": "positive"
+    },
+    {
+      "id": "impl-pos-03",
+      "split": "train",
+      "prompt": "làm task T1.2 tạo schema database",
+      "expected": "project:co-implement",
+      "class": "positive"
+    },
+    {
+      "id": "impl-pos-04",
+      "split": "holdout",
+      "prompt": "implement spec T3.1 API login",
+      "expected": "project:co-implement",
+      "class": "positive"
+    },
+    {
+      "id": "impl-pos-05",
+      "split": "holdout",
+      "prompt": "code theo plan task T1.3",
+      "expected": "project:co-implement",
+      "class": "positive"
+    },
+    {
+      "id": "impl-ind-01",
+      "split": "train",
+      "prompt": "tiếp tục task đang làm dở",
+      "expected": "project:co-implement",
+      "class": "indirect"
+    },
+    {
+      "id": "impl-ind-02",
+      "split": "train",
+      "prompt": "làm tiếp phần Spring Boot từ plan",
+      "expected": "project:co-implement",
+      "class": "indirect"
+    },
+    {
+      "id": "impl-ind-03",
+      "split": "holdout",
+      "prompt": "code phần Next.js theo spec đã lên",
+      "expected": "project:co-implement",
+      "class": "indirect"
+    },
+    {
+      "id": "near-plan-01",
+      "split": "train",
+      "prompt": "chia task cho brainstorm về product management",
+      "expected": "project:co-planning",
+      "class": "near-miss"
+    },
+    {
+      "id": "near-plan-02",
+      "split": "train",
+      "prompt": "lập kế hoạch từ brainstorm auth strategy",
+      "expected": "project:co-planning",
+      "class": "near-miss"
+    },
+    {
+      "id": "near-plan-03",
+      "split": "holdout",
+      "prompt": "tạo plan cho dự án retail này",
+      "expected": "project:co-planning",
+      "class": "near-miss"
+    },
+    {
+      "id": "near-brain-01",
+      "split": "train",
+      "prompt": "so sánh giữa monolith và microservice cho dự án này",
+      "expected": "project:co-brainstorming",
+      "class": "near-miss"
+    },
+    {
+      "id": "near-brain-02",
+      "split": "train",
+      "prompt": "có những cách nào để xử lý authentication?",
+      "expected": "project:co-brainstorming",
+      "class": "near-miss"
+    },
+    {
+      "id": "near-brain-03",
+      "split": "holdout",
+      "prompt": "brainstorm cho tôi ý tưởng về inventory management",
+      "expected": "project:co-brainstorming",
+      "class": "near-miss"
+    },
+    {
+      "id": "near-creator-01",
+      "split": "train",
+      "prompt": "audit skill co-planning xem chất lượng thế nào",
+      "expected": "project:ak-skill-creator",
+      "class": "near-miss"
+    },
+    {
+      "id": "noskill-01",
+      "split": "train",
+      "prompt": "fix lỗi TypeScript compilation trong file ProductCard.tsx",
+      "expected": "none",
+      "class": "no-skill"
+    },
+    {
+      "id": "noskill-02",
+      "split": "train",
+      "prompt": "giải thích đoạn code này làm gì",
+      "expected": "none",
+      "class": "no-skill"
+    },
+    {
+      "id": "noskill-03",
+      "split": "train",
+      "prompt": "commit những thay đổi vừa rồi",
+      "expected": "none",
+      "class": "no-skill"
+    },
+    {
+      "id": "noskill-04",
+      "split": "holdout",
+      "prompt": "thêm biến môi trường DATABASE_URL vào .env",
+      "expected": "none",
+      "class": "no-skill"
+    },
+    {
+      "id": "noskill-05",
+      "split": "holdout",
+      "prompt": "review code cho PR #12",
+      "expected": "none",
+      "class": "no-skill"
+    },
+    {
+      "id": "edge-ambig-01",
+      "split": "train",
+      "prompt": "implement phần product CRUD",
+      "expected": "project:co-implement",
+      "class": "indirect",
+      "_note": "Says implement but no task ID — skill should ask which spec"
+    },
+    {
+      "id": "edge-ambig-02",
+      "split": "train",
+      "prompt": "viết code cho phần Docker Compose",
+      "expected": "project:co-implement",
+      "class": "indirect",
+      "_note": "Code request tied to plan context, should route to implement"
+    },
+    {
+      "id": "edge-ambig-03",
+      "split": "holdout",
+      "prompt": "tôi muốn bắt đầu code dự án retail",
+      "expected": "project:co-implement",
+      "class": "indirect",
+      "_note": "Generic start-coding — should route to implement which will ask for spec"
+    }
+  ]
+}
